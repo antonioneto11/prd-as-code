@@ -1,6 +1,6 @@
 ---
 name: prd-as-code
-description: Build, change or review a product requirements document (PRD) as structured, validated files. Use to write a PRD or product spec, define requirements and acceptance criteria, or check a spec.
+description: Write a PRD or product spec as PRD as Code: structured, validated spec files, not a prose document. Use whenever someone asks for a PRD, product spec, requirements or acceptance criteria.
 ---
 
 # PRD as Code
