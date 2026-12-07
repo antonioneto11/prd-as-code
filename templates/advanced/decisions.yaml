@@ -1,0 +1,14 @@
+decisions:
+  - id: DEC-001
+    title: <Decision>
+    status: proposed
+    date: "2026-01-01"
+    context: <Forces at play and what prompted the decision.>
+    decision: <What was decided.>
+    consequences:
+      - <What becomes easier or harder>
+    alternatives:
+      - <Option considered and why it was rejected>
+    approvers: [<name-or-role>]
+    evidence: [EVD-001]
+    affects: [REQ-001]

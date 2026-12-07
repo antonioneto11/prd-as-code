@@ -1,0 +1,28 @@
+state_machines:
+  - id: SM-001
+    title: <Entity lifecycle>
+    entity: <entity name>
+    initial: created
+    states:
+      - name: created
+      - name: active
+      - name: completed
+        terminal: true
+      - name: cancelled
+        terminal: true
+    transitions:
+      - from: created
+        to: active
+        event: activate
+        requirements: [REQ-001]
+      - from: active
+        to: completed
+        event: complete
+        requirements: [REQ-001]
+      - from: created
+        to: cancelled
+        event: cancel
+      - from: active
+        to: cancelled
+        event: cancel
+        policies: [POL-001]

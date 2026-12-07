@@ -1,0 +1,17 @@
+evaluations:
+  - id: EVAL-001
+    title: <What quality of behavior is assessed>
+    evaluates: [REQ-001, POL-001]
+    method: golden_dataset
+    dataset: golden_datasets/core.jsonl
+    grader: <How each case is scored, e.g. exact match on decision field.>
+    metrics: [MET-002]
+    thresholds:
+      - measure: accuracy
+        operator: ">="
+        value: 0.95
+      - measure: policy_violations
+        operator: "=="
+        value: 0
+    cadence: per_change
+    status: draft

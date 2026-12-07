@@ -1,0 +1,19 @@
+use_cases:
+  - id: UC-001
+    title: <Actor achieves goal>
+    status: proposed
+    actors: [PER-001]
+    objectives: [OBJ-001]
+    trigger: <What starts the interaction>
+    preconditions:
+      - <What must be true beforehand>
+    main_flow:
+      - <Step 1>
+      - <Step 2>
+      - <Step 3>
+    alternate_flows:
+      - condition: <When something differs>
+        steps:
+          - <What happens instead>
+    postconditions:
+      - <What is true afterwards>

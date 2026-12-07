@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:evaluation",
+  "title": "Evaluations (evaluations/*.yaml)",
+  "description": "Repeatable assessments of system behavior that cannot be fully captured by deterministic scenarios — typically for AI or agentic components.",
+  "type": "object",
+  "required": ["evaluations"],
+  "additionalProperties": false,
+  "properties": {
+    "evaluations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evaluation" } }
+  },
+  "$defs": {
+    "evaluation": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["evaluates", "method", "thresholds", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^EVAL-[0-9]{3,}$" },
+        "evaluates": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(REQ|POL|UC|RULE|SM)-[0-9]{3,}$" }, "uniqueItems": true },
+        "method": { "enum": ["golden_dataset", "rule_based", "model_graded", "human_review", "simulation", "red_team", "production_sampling"] },
+        "dataset": { "type": "string", "description": "Path, relative to product.yaml, of a JSONL golden dataset." },
+        "grader": { "type": "string", "description": "How a case is scored." },
+        "metrics": { "type": "array", "items": { "type": "string", "pattern": "^MET-[0-9]{3,}$" }, "uniqueItems": true },
+        "thresholds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["measure", "operator", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "measure": { "type": "string", "minLength": 1 },
+              "operator": { "enum": [">=", ">", "<=", "<", "=="] },
+              "value": { "type": "number" },
+              "blocking": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "cadence": { "enum": ["per_change", "nightly", "weekly", "pre_release", "continuous"] },
+        "status": { "enum": ["draft", "active", "retired"] }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

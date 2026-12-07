@@ -1,0 +1,131 @@
+hypotheses:
+  - id: HYP-001
+    title: Revalidating the cart on every view removes checkout surprises
+    statement: >-
+      We believe that recalculating prices and checking stock every time the cart
+      is viewed or changed, and flagging each change on the affected line, for
+      guest shoppers and returning account holders will cut the share of checkout
+      starts that encounter a price or availability change from 6.8% to 2% or
+      less, without reducing cart-to-order conversion.
+    status: testing
+    confidence: medium
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    personas: [PER-001, PER-002]
+    evidence: [EVD-001, EVD-002]
+    metrics: [MET-001, MET-003]
+    assumptions:
+      - Pricing and inventory services can answer a full-cart lookup within the cart latency budget (REQ-008).
+      - Shoppers read inline change notices rather than skipping straight to checkout.
+    validation_criteria: >-
+      In a 4-week A/B test with at least 40,000 checkout starts per arm, the
+      treatment arm's checkout surprise rate (MET-001) is at or below 2.0% and
+      cart-to-order conversion (MET-003) is not lower than control by more than
+      0.3 percentage points.
+    falsification_criteria: >-
+      The treatment arm's checkout surprise rate is above 4.0%, or cart-to-order
+      conversion drops by more than 0.3 percentage points versus control, at 95%
+      confidence.
+
+  - id: HYP-002
+    title: Merging the guest cart on sign-in recovers lost purchases
+    statement: >-
+      We believe that merging a guest cart into the account cart at sign-in,
+      instead of discarding it, for guest shoppers who sign in mid-session will
+      raise cart-to-order conversion for those sessions by at least 3 percentage
+      points.
+    status: untested
+    confidence: medium
+    problems: [PROB-002]
+    objectives: [OBJ-002]
+    personas: [PER-001, PER-002]
+    evidence: [EVD-003, EVD-004]
+    metrics: [MET-002, MET-003]
+    assumptions:
+      - Shoppers expect guest and account items to be combined rather than one replacing the other.
+      - Summing quantities for the same SKU rarely produces an unwanted quantity once capped by the purchase limit.
+    validation_criteria: >-
+      Over 4 weeks, at least 95% of non-empty guest carts are carried into the
+      account cart on sign-in (MET-002), and sessions with a sign-in after the
+      first add-to-cart convert at least 3 percentage points better than the
+      pre-launch baseline of 21%.
+    falsification_criteria: >-
+      Conversion for sessions with a mid-session sign-in improves by less than
+      1 percentage point, or more than 2% of merged carts are followed by the
+      shopper removing a merged line within 5 minutes (signal that the merge was
+      unwanted).
+
+  - id: HYP-003
+    title: Enforcing quantity limits at add-to-cart does not cost conversion
+    statement: >-
+      We believe that enforcing per-SKU purchase limits when items are added or
+      updated, rather than at payment, for all shoppers will eliminate
+      limit-related payment rejections while keeping the add-to-cart success
+      rate at or above 99.5%.
+    status: untested
+    confidence: high
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    personas: [PER-001, PER-002, PER-003]
+    evidence: [EVD-002]
+    metrics: [MET-001, MET-004]
+    assumptions:
+      - Most limit violations are accidental (double taps, merged carts), not deliberate bulk buying.
+    validation_criteria: >-
+      Limit-related payment rejections fall to zero within 2 weeks of launch and
+      the add-to-cart success rate (MET-004) stays at or above 99.5%.
+    falsification_criteria: >-
+      The add-to-cart success rate falls below 99.0% for 3 consecutive days, or
+      limit-related payment rejections persist above 0.1% of orders.
+
+evidence:
+  - id: EVD-001
+    title: Checkout funnel analysis, Q3
+    type: analytics
+    summary: >-
+      Of 1.21M checkout starts, 6.8% saw a price change, out-of-stock line or
+      quantity rejection on the payment page. Those sessions completed an order
+      19% of the time versus 58% for sessions without a change. Median cart age
+      at checkout for affected sessions was 3.4 days.
+    source: Web and app analytics warehouse, checkout funnel model
+    collected_on: "2026-10-04"
+    sample_size: 1210000
+    strength: strong
+    supports: [HYP-001]
+  - id: EVD-002
+    title: Support contact tagging, 90 days
+    type: support_tickets
+    summary: >-
+      2,340 contacts were tagged "cart/checkout mismatch". 61% concerned a higher
+      price at payment than in the cart, 27% an item that became unavailable at
+      payment, and 12% a quantity rejected at payment for limited-release items.
+    source: Customer support ticketing system
+    collected_on: "2026-09-28"
+    sample_size: 2340
+    strength: moderate
+    supports: [HYP-001, HYP-003]
+  - id: EVD-003
+    title: Sign-in drop-off in session recordings
+    type: analytics
+    summary: >-
+      34% of sessions that added to cart as a guest and then signed in ended with
+      an account cart missing at least one guest item. Of those, 52% did not
+      re-add the missing items and did not order in the next 7 days.
+    source: Session analytics, cohort of sessions with a mid-session sign-in
+    collected_on: "2026-10-11"
+    sample_size: 86500
+    strength: strong
+    supports: [HYP-002]
+  - id: EVD-004
+    title: Moderated usability sessions on cart persistence
+    type: usability_test
+    summary: >-
+      11 of 12 participants expected guest items to be combined with their
+      saved items on sign-in. 9 of 12 expected a duplicate item to show the
+      larger or combined quantity, and all 12 wanted to be told if anything was
+      changed during the combination.
+    source: Internal research team, remote moderated sessions
+    collected_on: "2026-10-20"
+    sample_size: 12
+    strength: weak
+    supports: [HYP-002]

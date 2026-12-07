@@ -1,0 +1,13 @@
+experiments:
+  - id: EXP-001
+    title: <How HYP-001 will be tested>
+    hypotheses: [HYP-001]
+    design: ab_test
+    population: <Who is eligible>
+    sample_size: 1000
+    duration: 2 weeks
+    metrics: [MET-001]
+    guardrail_metrics: [MET-002]
+    success_criteria: <Threshold on MET-001 that validates HYP-001.>
+    stop_criteria: <Guardrail breach that stops the experiment early.>
+    status: planned

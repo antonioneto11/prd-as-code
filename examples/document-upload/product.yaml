@@ -1,0 +1,114 @@
+# PRD as Code — standard profile
+# Worked example: a document upload capability inside a generic SaaS application.
+spec_version: "0.1.0"
+
+product:
+  id: PROD-001
+  name: Document Upload
+  version: "0.1.0"
+  status: proposed
+  owner: platform-documents-team
+  description: >-
+    Lets end users upload identity and supporting documents safely and reliably,
+    scans every file before anyone can open it, and deletes documents on schedule.
+  tags: [uploads, security, privacy, accessibility]
+
+profile: standard
+
+intent:
+  problems:
+    - id: PROB-001
+      title: "\"My upload keeps failing and I have to start over\""
+      statement: >-
+        Applicants who upload documents from a phone on a weak or changing
+        connection lose the whole transfer when the network drops, and only learn
+        that a file is the wrong type or too large after waiting for it to upload.
+        Roughly one in three large uploads over cellular fails; many applicants
+        abandon the flow, which delays their case by days and generates support
+        contacts.
+      personas: [PER-001]
+      severity: high
+      evidence: [EVD-001, EVD-002]
+    - id: PROB-002
+      title: "\"I can't tell whether a document is safe to open or when it will be gone\""
+      statement: >-
+        Uploaded files go straight to reviewers' queues without a malware verdict,
+        and nothing removes them when the case closes. Reviewers carry the risk of
+        opening a malicious file, and the organisation keeps sensitive personal
+        documents far longer than it needs them.
+      personas: [PER-002, PER-003]
+      severity: high
+      evidence: [EVD-004]
+
+  objectives:
+    - id: OBJ-001
+      title: Applicants finish uploading on the first attempt
+      description: >-
+        Raise the share of applicants who complete every required upload in their
+        first session, especially on mobile and slow connections, so cases are not
+        delayed by failed or rejected uploads.
+      addresses: [PROB-001]
+      horizon: two quarters after launch
+    - id: OBJ-002
+      title: Every document is verified safe before use and deleted on schedule
+      description: >-
+        No reviewer can open a document that has not received a clean scan
+        verdict, and every document is deleted when its retention period ends
+        unless a legal hold applies.
+      addresses: [PROB-002]
+      horizon: from launch
+
+  personas:
+    - id: PER-001
+      title: Applicant
+      kind: human
+      description: >-
+        An end user of a customer's workspace who must provide identity or
+        supporting documents (ID card, proof of address, bank statement) to
+        progress a case. Often on a phone, often photographing paper documents.
+      goals:
+        - Submit the requested documents quickly and be sure they were received
+        - Know what happens to their documents and be able to remove them
+      frustrations:
+        - Losing a long upload when the train goes into a tunnel
+        - Vague errors such as "upload failed" with no reason or next step
+    - id: PER-002
+      title: Case reviewer
+      kind: human
+      description: >-
+        An employee of the customer organisation who opens submitted documents to
+        verify them. Works from a desktop browser, reviews dozens of files a day.
+      goals:
+        - Open only documents that are safe and complete
+        - See at a glance which documents are still being processed
+      frustrations:
+        - Having to judge for themselves whether an attachment is safe
+    - id: PER-003
+      title: Workspace administrator
+      kind: human
+      description: >-
+        Configures the workspace for their organisation, including retention
+        periods and legal holds, and answers to their data-protection officer.
+      goals:
+        - Prove that documents are deleted when they are no longer needed
+        - Suspend deletion for specific cases when legally required
+
+artifacts:
+  context: prd.md
+  hypotheses: hypotheses.yaml
+  requirements: requirements.yaml
+  use_cases: use_cases.yaml
+  policies: policies.yaml
+  behaviors: features/
+  contracts: schemas/
+  metrics: metrics.yaml
+
+validation:
+  schema_validation: required
+  reference_integrity: required
+  behavioral_coverage: required
+  hypothesis_criteria: required
+  contract_examples: required
+  conflict_detection: required
+  intent_traceability: recommended
+  human_approval: required

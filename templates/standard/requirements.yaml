@@ -1,0 +1,20 @@
+requirements:
+  - id: REQ-001
+    title: <Core capability>
+    statement: The system shall <observable capability>.
+    type: functional
+    priority: must
+    status: proposed
+    objectives: [OBJ-001]
+    hypotheses: [HYP-001]
+    use_cases: [UC-001]
+
+  - id: REQ-002
+    title: <Quality attribute>
+    statement: The system shall <quality constraint, e.g. respond within a time budget>.
+    type: non_functional
+    category: performance
+    priority: should
+    status: proposed
+    fit_criterion: <Measurable threshold, e.g. p95 latency below 500 ms.>
+    objectives: [OBJ-001]

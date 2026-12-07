@@ -1,0 +1,25 @@
+hypotheses:
+  - id: HYP-001
+    title: <Belief under test>
+    statement: We believe that <change> for <persona> will result in <measurable outcome>.
+    status: untested
+    confidence: low
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    personas: [PER-001]
+    evidence: [EVD-001]
+    metrics: [MET-001]
+    assumptions:
+      - <Something that must be true for the hypothesis to matter>
+    validation_criteria: <Observable result that would confirm the belief, with a threshold.>
+    falsification_criteria: <Observable result that would refute the belief, with a threshold.>
+
+evidence:
+  - id: EVD-001
+    title: <Source of the observation>
+    type: interview
+    summary: <What was observed — facts, not conclusions.>
+    collected_on: "2026-01-01"
+    sample_size: 0
+    strength: anecdotal
+    supports: [HYP-001]

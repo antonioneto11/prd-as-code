@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Document",
+  "description": "The stored record of an uploaded document, as returned to its owner and to assigned reviewers. Content is never embedded; it is fetched separately and only while status is 'available' (POL-001).",
+  "x-prd": {
+    "id": "CTR-002",
+    "kind": "entity",
+    "status": "proposed",
+    "implements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006"],
+    "invalid_examples": [
+      { "id": "doc_01J9ZK4QX7", "case_id": "case_7Hq2", "owner_id": "usr_5Tb81", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 2097152, "status": "approved", "created_at": "2026-11-20T09:14:03Z", "status_changed_at": "2026-11-20T09:14:41Z", "retention": { "legal_hold": false } },
+      { "id": "doc_01J9ZK4QX7", "case_id": "case_7Hq2", "owner_id": "usr_5Tb81", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 2097152, "status": "rejected", "created_at": "2026-11-20T09:14:03Z", "status_changed_at": "2026-11-20T09:14:41Z", "retention": { "legal_hold": false } },
+      { "id": "doc_01J9ZK4QX7", "case_id": "case_7Hq2", "owner_id": "usr_5Tb81", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 2097152, "status": "available", "status_reason": "malware_detected", "created_at": "2026-11-20T09:14:03Z", "status_changed_at": "2026-11-20T09:14:41Z", "retention": { "legal_hold": false } },
+      { "id": "doc_01J9ZK4QX7", "case_id": "case_7Hq2", "owner_id": "usr_5Tb81", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 2097152, "status": "available", "created_at": "2026-11-20T09:14:03Z", "status_changed_at": "2026-11-20T09:14:41Z" }
+    ]
+  },
+  "type": "object",
+  "required": ["id", "case_id", "owner_id", "document_slot", "media_type", "size_bytes", "status", "created_at", "status_changed_at", "retention"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^doc_[A-Za-z0-9]{10,32}$" },
+    "case_id": { "type": "string", "pattern": "^case_[A-Za-z0-9]{4,32}$" },
+    "owner_id": { "type": "string", "pattern": "^usr_[A-Za-z0-9]{4,32}$" },
+    "document_slot": { "type": "string", "enum": ["identity_front", "identity_back", "proof_of_address", "bank_statement", "other_supporting"] },
+    "display_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "media_type": { "type": "string", "enum": ["application/pdf", "image/jpeg", "image/png", "image/heic"], "description": "Content type detected on the server." },
+    "size_bytes": { "type": "integer", "minimum": 1, "maximum": 26214400 },
+    "status": {
+      "type": "string",
+      "enum": ["uploaded", "scanning", "available", "quarantined", "rejected"],
+      "description": "Lifecycle: uploaded -> scanning -> available | quarantined | rejected. A content-type mismatch is rejected straight from uploaded."
+    },
+    "status_reason": {
+      "type": "string",
+      "enum": ["malware_detected", "unscannable", "content_type_mismatch", "checksum_mismatch"],
+      "description": "Present only for quarantined and rejected documents. The threat name is never exposed."
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status_changed_at": { "type": "string", "format": "date-time" },
+    "retention": {
+      "type": "object",
+      "required": ["legal_hold"],
+      "additionalProperties": false,
+      "properties": {
+        "legal_hold": { "type": "boolean" },
+        "delete_after": { "type": "string", "format": "date-time", "description": "Set when the case closes; absent while the case is open or under legal hold." }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["quarantined", "rejected"] } }, "required": ["status"] },
+      "then": { "required": ["status_reason"] },
+      "else": { "not": { "required": ["status_reason"] } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "quarantined" } }, "required": ["status"] },
+      "then": { "properties": { "status_reason": { "const": "malware_detected" } } }
+    }
+  ],
+  "examples": [
+    { "id": "doc_01J9ZK4QX7", "case_id": "case_7Hq2", "owner_id": "usr_5Tb81", "document_slot": "proof_of_address", "display_name": "Utility bill, October", "media_type": "application/pdf", "size_bytes": 2097152, "status": "available", "created_at": "2026-11-20T09:14:03Z", "status_changed_at": "2026-11-20T09:14:41Z", "retention": { "legal_hold": false } },
+    { "id": "doc_01J9ZM8RT2", "case_id": "case_7Hq2", "owner_id": "usr_5Tb81", "document_slot": "bank_statement", "media_type": "application/pdf", "size_bytes": 812000, "status": "rejected", "status_reason": "unscannable", "created_at": "2026-11-20T09:20:10Z", "status_changed_at": "2026-11-20T09:20:19Z", "retention": { "legal_hold": false } },
+    { "id": "doc_01J8AB2CD3", "case_id": "case_3Lw9", "owner_id": "usr_9Kd02", "document_slot": "identity_front", "media_type": "image/jpeg", "size_bytes": 4194304, "status": "available", "created_at": "2026-03-02T15:01:00Z", "status_changed_at": "2026-03-02T15:01:22Z", "retention": { "legal_hold": false, "delete_after": "2027-01-28T00:00:00Z" } }
+  ]
+}

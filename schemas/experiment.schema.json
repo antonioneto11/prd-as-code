@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:experiment",
+  "title": "Experiments (experiments.yaml)",
+  "description": "Planned or completed tests of one or more hypotheses.",
+  "type": "object",
+  "required": ["experiments"],
+  "additionalProperties": false,
+  "properties": {
+    "experiments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/experiment" } }
+  },
+  "$defs": {
+    "experiment": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["hypotheses", "design", "success_criteria", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^EXP-[0-9]{3,}$" },
+        "hypotheses": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^HYP-[0-9]{3,}$" }, "uniqueItems": true },
+        "design": { "enum": ["ab_test", "multivariate", "holdout", "fake_door", "concierge", "wizard_of_oz", "prototype_test", "shadow_mode", "canary", "interview_study", "other"] },
+        "population": { "type": "string" },
+        "sample_size": { "type": "integer", "minimum": 1 },
+        "duration": { "type": "string" },
+        "metrics": { "type": "array", "items": { "type": "string", "pattern": "^MET-[0-9]{3,}$" }, "uniqueItems": true },
+        "guardrail_metrics": { "type": "array", "items": { "type": "string", "pattern": "^MET-[0-9]{3,}$" }, "uniqueItems": true },
+        "success_criteria": { "type": "string", "minLength": 5 },
+        "stop_criteria": { "type": "string" },
+        "status": { "enum": ["planned", "running", "completed", "cancelled"] },
+        "result": {
+          "type": "object",
+          "required": ["outcome", "summary"],
+          "additionalProperties": false,
+          "properties": {
+            "outcome": { "enum": ["validated", "invalidated", "inconclusive"] },
+            "summary": { "type": "string" },
+            "evidence": { "type": "array", "items": { "type": "string", "pattern": "^EVD-[0-9]{3,}$" }, "uniqueItems": true }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

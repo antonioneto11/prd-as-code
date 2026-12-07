@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:product",
+  "title": "Product manifest (product.yaml)",
+  "description": "Entry point of a PRD as Code specification. Declares the product identity, the profile, where each artifact lives, and which validations apply.",
+  "type": "object",
+  "required": [
+    "spec_version",
+    "product",
+    "profile",
+    "artifacts"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "version",
+        "status"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^PROD-[0-9]{3,}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].+)?$"
+        },
+        "status": {
+          "enum": [
+            "idea",
+            "discovery",
+            "proposed",
+            "approved",
+            "in_development",
+            "released",
+            "sunset"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "profile": {
+      "enum": [
+        "minimal",
+        "standard",
+        "advanced"
+      ]
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/objective"
+          }
+        },
+        "personas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/persona"
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {
+          "type": "string"
+        }
+      },
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/path"
+        },
+        "hypotheses": {
+          "$ref": "#/$defs/path"
+        },
+        "requirements": {
+          "$ref": "#/$defs/path"
+        },
+        "use_cases": {
+          "$ref": "#/$defs/path"
+        },
+        "policies": {
+          "$ref": "#/$defs/path"
+        },
+        "behaviors": {
+          "$ref": "#/$defs/path"
+        },
+        "contracts": {
+          "$ref": "#/$defs/path"
+        },
+        "metrics": {
+          "$ref": "#/$defs/path"
+        },
+        "experiments": {
+          "$ref": "#/$defs/path"
+        },
+        "state_machines": {
+          "$ref": "#/$defs/path"
+        },
+        "evaluations": {
+          "$ref": "#/$defs/path"
+        },
+        "golden_datasets": {
+          "$ref": "#/$defs/path"
+        },
+        "risks": {
+          "$ref": "#/$defs/path"
+        },
+        "decisions": {
+          "$ref": "#/$defs/path"
+        },
+        "traceability": {
+          "$ref": "#/$defs/path"
+        },
+        "openapi": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_validation": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "reference_integrity": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "behavioral_coverage": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "hypothesis_criteria": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "contract_examples": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "conflict_detection": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "state_machines": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "traceability": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "intent_traceability": {
+          "$ref": "#/$defs/enforcement"
+        },
+        "human_approval": {
+          "$ref": "#/$defs/enforcement"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "pattern": "^(/|\\.\\./)"
+      }
+    },
+    "enforcement": {
+      "description": "'required' blocks on errors, 'recommended' downgrades them to warnings, 'off' disables the rule family. An unquoted YAML off (parsed as false) is accepted.",
+      "enum": [
+        "required",
+        "recommended",
+        "off",
+        false
+      ]
+    },
+    "problem": {
+      "allOf": [
+        {
+          "$ref": "urn:prd-as-code:schema:common#/$defs/entity"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^PROB-[0-9]{3,}$"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "personas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^PER-[0-9]{3,}$"
+          },
+          "uniqueItems": true
+        },
+        "severity": {
+          "$ref": "urn:prd-as-code:schema:common#/$defs/level"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^EVD-[0-9]{3,}$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "objective": {
+      "allOf": [
+        {
+          "$ref": "urn:prd-as-code:schema:common#/$defs/entity"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^OBJ-[0-9]{3,}$"
+        },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^PROB-[0-9]{3,}$"
+          },
+          "uniqueItems": true
+        },
+        "horizon": {
+          "type": "string"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "persona": {
+      "allOf": [
+        {
+          "$ref": "urn:prd-as-code:schema:common#/$defs/entity"
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^PER-[0-9]{3,}$"
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "agent",
+            "system",
+            "organization"
+          ]
+        },
+        "goals": {
+          "$ref": "urn:prd-as-code:schema:common#/$defs/textList"
+        },
+        "frustrations": {
+          "$ref": "urn:prd-as-code:schema:common#/$defs/textList"
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

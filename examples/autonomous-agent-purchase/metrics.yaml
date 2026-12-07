@@ -1,0 +1,74 @@
+metrics:
+  - id: MET-001
+    title: Delegated purchase completion rate
+    kind: north_star
+    definition: Purchases completed by the agent / purchase intents the agent accepted, excluding intents the person cancelled.
+    unit: percent
+    direction: increase
+    baseline: null
+    target: 85
+    window: rolling 28 days
+    data_source: purchase audit trail
+    status: approved
+    measures: [OBJ-001]
+
+  - id: MET-002
+    title: Out-of-mandate execution rate
+    kind: guardrail
+    definition: Submitted purchases that violate the mandate or a hard policy at submission time / all submitted purchases.
+    unit: percent
+    direction: maintain
+    baseline: 0
+    target: 0
+    window: continuous
+    data_source: nightly reconciliation of submitted orders against mandate snapshots
+    status: approved
+    measures: [OBJ-002, REQ-002]
+
+  - id: MET-003
+    title: 30-day mandate retention
+    kind: primary
+    definition: Mandates still active 30 days after creation / mandates created, by weekly cohort.
+    unit: percent
+    direction: increase
+    target: 60
+    window: weekly cohorts
+    data_source: mandate service
+    status: approved
+    measures: [HYP-001, OBJ-001]
+
+  - id: MET-004
+    title: Approval requests per active user per week
+    kind: guardrail
+    definition: Median, across users with an active mandate, of approval requests received per week.
+    unit: count
+    direction: maintain
+    baseline: 0.6
+    target: 1
+    window: weekly
+    data_source: approval service
+    status: approved
+    measures: [HYP-002]
+
+  - id: MET-005
+    title: Merchant authorization ratio
+    kind: primary
+    definition: Authorization rate of agent orders with a mandate proof / authorization rate of human-initiated orders, at the same merchants and period.
+    unit: ratio
+    direction: increase
+    target: 0.95
+    window: rolling 28 days
+    data_source: payment authorization logs
+    status: proposed
+    measures: [HYP-003, OBJ-003]
+
+  - id: MET-006
+    title: Item-intent match rate
+    kind: diagnostic
+    definition: Golden-dataset cases where the selected item satisfies every stated constraint / all cases, as graded in EVAL-001.
+    unit: percent
+    direction: increase
+    target: 95
+    data_source: EVAL-001 runs
+    status: approved
+    measures: [REQ-012]

@@ -1,0 +1,84 @@
+rules:
+  - id: RULE-001
+    title: The charged price is the price at order placement
+    statement: >-
+      Adding an item to a cart does not lock its price. The amount charged is
+      calculated from the catalog price and promotions in force when the order is
+      placed, and any difference from the price the shopper last saw must be
+      disclosed before payment is taken.
+    status: approved
+    source: Pricing terms of sale and consumer price-disclosure obligations
+    applies_to: [REQ-004, UC-002, CTR-001]
+
+  - id: RULE-002
+    title: A cart does not reserve stock
+    statement: >-
+      Stock is allocated to an order only when the order is placed. Items in a
+      cart, however long they sit there, do not reduce the stock available to
+      other shoppers.
+    status: approved
+    source: Inventory management convention; avoids phantom stock-outs from abandoned carts
+    applies_to: [REQ-005, UC-002]
+
+  - id: RULE-003
+    title: Purchase limits per SKU and per cart
+    statement: >-
+      Every SKU has a purchase limit of 10 units per cart unless merchandising
+      sets a lower limit (minimum 1). Limits can be lowered but never raised
+      above 10. A cart holds at most 50 distinct lines.
+    status: approved
+    source: Merchandising policy for fair allocation of limited-release items
+    applies_to: [REQ-001, REQ-002, UC-004, CTR-002]
+
+policies:
+  - id: POL-001
+    title: Quantity may not exceed the purchase limit
+    statement: >-
+      Any add, update or merge that would leave a line above the SKU's current
+      purchase limit is denied. For an add or update the request is rejected and
+      the previous quantity kept; for a merge or a lowered limit the quantity is
+      reduced to the limit and the line flagged.
+    status: approved
+    subject: cart.line.quantity
+    effect: deny
+    precedence: 100
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: line.quantity > sku.purchase_limit
+    rules: [RULE-003]
+    applies_to: [REQ-002, REQ-006, UC-004, CTR-002]
+
+  - id: POL-002
+    title: Merged quantities are combined
+    statement: >-
+      When a guest cart is merged into an account cart, a line for a SKU present
+      in both carts takes the sum of both quantities. POL-001 has higher
+      precedence, so the sum is capped at the purchase limit.
+    status: approved
+    subject: cart.line.quantity
+    effect: allow
+    precedence: 50
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: event.type == "carts_merged" && line.quantity == guest_line.quantity + account_line.quantity
+    applies_to: [REQ-006, UC-003]
+
+  - id: POL-003
+    title: Checkout requires an acknowledged, available cart
+    statement: >-
+      Checkout cannot start while any line carries an unacknowledged price,
+      quantity or availability change, or while every line is out of stock.
+    status: approved
+    subject: checkout.start
+    effect: deny
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: cart.lines.exists(l, size(l.issues) > 0 && !l.acknowledged) || cart.lines.all(l, l.availability == "out_of_stock")
+    rules: [RULE-001, RULE-002]
+    applies_to: [REQ-004, REQ-005, UC-002, CTR-001]

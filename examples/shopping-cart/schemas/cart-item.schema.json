@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:shopping-cart:cart-item",
+  "title": "Cart line item",
+  "description": "One line in a cart: a single SKU with its quantity, current pricing, stock status and any change the shopper still has to acknowledge. Money is in integer minor units of the cart currency.",
+  "x-prd": {
+    "id": "CTR-002",
+    "kind": "entity",
+    "status": "approved",
+    "implements": ["REQ-001", "REQ-002", "REQ-004", "REQ-005", "RULE-003", "POL-001"],
+    "invalid_examples": [
+      {
+        "line_id": "ln_01", "sku": "TEE-BLK-M", "quantity": 11, "purchase_limit": 10,
+        "unit_price_minor": 1800, "price_at_add_minor": 1800, "line_total_minor": 19800,
+        "availability": "in_stock", "issues": [], "acknowledged": true,
+        "added_at": "2026-11-30T10:15:00Z"
+      },
+      {
+        "line_id": "ln_02", "sku": "MUG-12OZ", "quantity": 0, "purchase_limit": 10,
+        "unit_price_minor": 950, "price_at_add_minor": 950, "line_total_minor": 0,
+        "availability": "in_stock", "issues": [], "acknowledged": true,
+        "added_at": "2026-11-30T10:15:00Z"
+      },
+      {
+        "line_id": "ln_03", "sku": "LAMP-OAK", "quantity": 1, "purchase_limit": 10,
+        "unit_price_minor": 7200, "price_at_add_minor": 6400, "line_total_minor": 7200,
+        "availability": "in_stock", "issues": ["price_went_up"], "acknowledged": false,
+        "added_at": "2026-11-30T10:15:00Z"
+      },
+      {
+        "line_id": "ln_04", "sku": "LAMP-OAK", "quantity": 1, "purchase_limit": 10,
+        "unit_price_minor": 6400, "price_at_add_minor": 6400, "line_total_minor": 6400,
+        "availability": "out_of_stock", "available_quantity": 0, "issues": ["out_of_stock"], "acknowledged": false,
+        "added_at": "2026-11-30T10:15:00Z"
+      }
+    ]
+  },
+  "type": "object",
+  "required": [
+    "line_id", "sku", "quantity", "purchase_limit", "unit_price_minor", "price_at_add_minor",
+    "line_total_minor", "availability", "issues", "acknowledged", "added_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "line_id": { "type": "string", "pattern": "^ln_[A-Za-z0-9]{2,32}$" },
+    "sku": { "type": "string", "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$", "maxLength": 40 },
+    "quantity": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Never above purchase_limit (enforced by the service; RULE-003 caps every limit at 10)." },
+    "purchase_limit": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "unit_price_minor": { "type": "integer", "minimum": 0, "description": "Current catalog unit price after item-level promotions." },
+    "price_at_add_minor": { "type": "integer", "minimum": 0, "description": "Unit price shown to the shopper when the line was added or last acknowledged." },
+    "line_total_minor": { "type": "integer", "minimum": 0, "description": "unit_price_minor x quantity, or 0 when the line is out of stock." },
+    "availability": { "enum": ["in_stock", "limited", "out_of_stock"] },
+    "available_quantity": { "type": "integer", "minimum": 0, "description": "Present when availability is 'limited' or 'out_of_stock'." },
+    "issues": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["price_increased", "price_decreased", "quantity_reduced", "limit_reduced", "out_of_stock"] }
+    },
+    "acknowledged": { "type": "boolean", "description": "True when issues is empty or the shopper has acknowledged them." },
+    "added_at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "availability": { "const": "out_of_stock" } }, "required": ["availability"] },
+      "then": { "properties": { "line_total_minor": { "const": 0 }, "available_quantity": { "const": 0 } }, "required": ["available_quantity"] }
+    },
+    {
+      "if": { "properties": { "availability": { "const": "limited" } }, "required": ["availability"] },
+      "then": { "required": ["available_quantity"] }
+    }
+  ],
+  "examples": [
+    {
+      "line_id": "ln_7Hq2", "sku": "TEE-BLK-M", "quantity": 2, "purchase_limit": 10,
+      "unit_price_minor": 1800, "price_at_add_minor": 1800, "line_total_minor": 3600,
+      "availability": "in_stock", "issues": [], "acknowledged": true,
+      "added_at": "2026-11-30T10:15:00Z"
+    },
+    {
+      "line_id": "ln_9Lm4", "sku": "LAMP-OAK", "quantity": 1, "purchase_limit": 10,
+      "unit_price_minor": 7200, "price_at_add_minor": 6400, "line_total_minor": 7200,
+      "availability": "limited", "available_quantity": 1, "issues": ["price_increased", "quantity_reduced"],
+      "acknowledged": false, "added_at": "2026-11-27T18:02:41Z"
+    },
+    {
+      "line_id": "ln_3Rt8", "sku": "SNK-LTD-9", "quantity": 1, "purchase_limit": 2,
+      "unit_price_minor": 14000, "price_at_add_minor": 14000, "line_total_minor": 0,
+      "availability": "out_of_stock", "available_quantity": 0, "issues": ["out_of_stock"],
+      "acknowledged": false, "added_at": "2026-12-01T08:30:00Z"
+    }
+  ]
+}

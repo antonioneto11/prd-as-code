@@ -1,0 +1,41 @@
+experiments:
+  - id: EXP-001
+    title: Concierge pilot of approval escalations
+    hypotheses: [HYP-002]
+    design: concierge
+    population: Internal pilot users with at least two recurring household purchases
+    sample_size: 41
+    duration: 4 weeks
+    metrics: [MET-004]
+    success_criteria: Median approval requests per user per week of 1 or fewer.
+    stop_criteria: More than 25% of participants opt out.
+    status: completed
+    result:
+      outcome: validated
+      summary: Median of 0.6 requests per week; 2 of 41 participants opted out.
+      evidence: [EVD-002]
+
+  - id: EXP-002
+    title: Merchant shadow mode for mandate proofs
+    hypotheses: [HYP-003]
+    design: shadow_mode
+    population: Agent orders at three volunteer merchants
+    duration: 6 weeks
+    metrics: [MET-005]
+    guardrail_metrics: [MET-002]
+    success_criteria: Merchant risk systems would have authorized at least 95% as many proof-bearing agent orders as human orders.
+    stop_criteria: Any out-of-mandate submission.
+    status: running
+
+  - id: EXP-003
+    title: Mandate setup A/B test
+    hypotheses: [HYP-001]
+    design: ab_test
+    population: New users of the assistant who have made at least one purchase-research request
+    sample_size: 4000
+    duration: 6 weeks
+    metrics: [MET-003]
+    guardrail_metrics: [MET-002, MET-004]
+    success_criteria: Treatment (caps plus approvals) mandate creation rate at least 40% and 30-day retention at least 60%.
+    stop_criteria: Guardrail breach on MET-002.
+    status: planned

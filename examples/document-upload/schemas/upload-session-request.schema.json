@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Upload session request",
+  "description": "Body of the request a client sends to open a resumable upload session for one file. The server answers with a session ID, the chunk size and the first signed chunk URL. The declared type and size are re-checked against the actual content on the server.",
+  "x-prd": {
+    "id": "CTR-001",
+    "kind": "request",
+    "status": "proposed",
+    "implements": ["REQ-001", "REQ-002", "REQ-007"],
+    "invalid_examples": [
+      { "case_id": "case_7Hq2", "document_slot": "proof_of_address", "media_type": "application/x-msdownload", "size_bytes": 307200, "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+      { "case_id": "case_7Hq2", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 26214401, "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+      { "case_id": "case_7Hq2", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 0, "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" },
+      { "case_id": "case_7Hq2", "document_slot": "proof_of_address", "media_type": "image/png", "size_bytes": 1048576 },
+      { "case_id": "case_7Hq2", "document_slot": "proof_of_address", "media_type": "image/png", "size_bytes": 1048576, "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "original_filename": "passport_scan.png" }
+    ]
+  },
+  "type": "object",
+  "required": ["case_id", "document_slot", "media_type", "size_bytes", "sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^case_[A-Za-z0-9]{4,32}$",
+      "description": "Case the document belongs to. The caller must own it."
+    },
+    "document_slot": {
+      "type": "string",
+      "enum": ["identity_front", "identity_back", "proof_of_address", "bank_statement", "other_supporting"],
+      "description": "Which requested document this file satisfies."
+    },
+    "media_type": {
+      "type": "string",
+      "enum": ["application/pdf", "image/jpeg", "image/png", "image/heic"],
+      "description": "Declared MIME type. Verified against the file's content on the server."
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 26214400,
+      "description": "File size in bytes; 25 MB maximum."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Checksum of the whole file, used to verify the assembled upload and to match a resumed file to its session."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Optional label shown to the owner and assigned reviewers. Never logged. The original filename is not sent."
+    }
+  },
+  "examples": [
+    { "case_id": "case_7Hq2", "document_slot": "proof_of_address", "media_type": "application/pdf", "size_bytes": 2097152, "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "display_name": "Utility bill, October" },
+    { "case_id": "case_7Hq2", "document_slot": "identity_front", "media_type": "image/heic", "size_bytes": 3145728, "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae" }
+  ]
+}

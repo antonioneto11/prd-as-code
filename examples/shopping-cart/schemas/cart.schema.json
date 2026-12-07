@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:shopping-cart:cart",
+  "title": "Cart",
+  "description": "The server-authoritative cart returned by every cart read and mutation. Totals are recalculated by the server on every request (REQ-004). Money is in integer minor units of the cart currency.",
+  "x-prd": {
+    "id": "CTR-001",
+    "kind": "entity",
+    "status": "approved",
+    "implements": [
+      "REQ-001",
+      "REQ-003",
+      "REQ-004",
+      "REQ-005",
+      "REQ-006",
+      "REQ-007",
+      "REQ-009",
+      "REQ-010",
+      "RULE-001",
+      "POL-003"
+    ],
+    "invalid_examples": [
+      {
+        "cart_id": "cart_G7n2Wd5Rv1",
+        "owner": {
+          "type": "guest",
+          "guest_token": "gt_q8Z3vN0bXy71LmRk2PaT4w",
+          "email": "shopper@example.com"
+        },
+        "status": "active",
+        "version": 2,
+        "currency": "USD",
+        "lines": [
+          {
+            "line_id": "ln_7Hq2",
+            "sku": "TEE-BLK-M",
+            "quantity": 2,
+            "purchase_limit": 10,
+            "unit_price_minor": 1800,
+            "price_at_add_minor": 1800,
+            "line_total_minor": 3600,
+            "availability": "in_stock",
+            "issues": [],
+            "acknowledged": true,
+            "added_at": "2026-11-30T10:15:00Z"
+          }
+        ],
+        "totals": {
+          "subtotal_minor": 3600,
+          "discount_minor": 0,
+          "total_minor": 3600
+        },
+        "checkout_allowed": true,
+        "created_at": "2026-11-30T10:15:00Z",
+        "updated_at": "2026-11-30T10:15:00Z",
+        "expires_at": "2026-12-30T10:15:00Z"
+      },
+      {
+        "cart_id": "cart_G7n2Wd5Rv1",
+        "owner": {
+          "type": "guest",
+          "guest_token": "gt_q8Z3vN0bXy71LmRk2PaT4w"
+        },
+        "status": "abandoned",
+        "version": 2,
+        "currency": "USD",
+        "lines": [
+          {
+            "line_id": "ln_7Hq2",
+            "sku": "TEE-BLK-M",
+            "quantity": 2,
+            "purchase_limit": 10,
+            "unit_price_minor": 1800,
+            "price_at_add_minor": 1800,
+            "line_total_minor": 3600,
+            "availability": "in_stock",
+            "issues": [],
+            "acknowledged": true,
+            "added_at": "2026-11-30T10:15:00Z"
+          }
+        ],
+        "totals": {
+          "subtotal_minor": 3600,
+          "discount_minor": 0,
+          "total_minor": 3600
+        },
+        "checkout_allowed": true,
+        "created_at": "2026-11-30T10:15:00Z",
+        "updated_at": "2026-11-30T10:15:00Z",
+        "expires_at": "2026-12-30T10:15:00Z"
+      },
+      {
+        "cart_id": "cart_G7n2Wd5Rv1",
+        "owner": {
+          "type": "guest",
+          "guest_token": "gt_q8Z3vN0bXy71LmRk2PaT4w"
+        },
+        "status": "active",
+        "version": 0,
+        "currency": "USD",
+        "lines": [
+          {
+            "line_id": "ln_7Hq2",
+            "sku": "TEE-BLK-M",
+            "quantity": 2,
+            "purchase_limit": 10,
+            "unit_price_minor": 1800,
+            "price_at_add_minor": 1800,
+            "line_total_minor": 3600,
+            "availability": "in_stock",
+            "issues": [],
+            "acknowledged": true,
+            "added_at": "2026-11-30T10:15:00Z"
+          }
+        ],
+        "totals": {
+          "subtotal_minor": 3600,
+          "discount_minor": 0,
+          "total_minor": 3600
+        },
+        "checkout_allowed": true,
+        "created_at": "2026-11-30T10:15:00Z",
+        "updated_at": "2026-11-30T10:15:00Z",
+        "expires_at": "2026-12-30T10:15:00Z"
+      },
+      {
+        "cart_id": "cart_G7n2Wd5Rv1",
+        "owner": {
+          "type": "guest",
+          "guest_token": "gt_q8Z3vN0bXy71LmRk2PaT4w"
+        },
+        "status": "active",
+        "version": 2,
+        "currency": "USD",
+        "lines": [
+          {
+            "line_id": "ln_7Hq2",
+            "sku": "TEE-BLK-M",
+            "quantity": 2,
+            "purchase_limit": 10,
+            "unit_price_minor": 1800,
+            "price_at_add_minor": 1800,
+            "line_total_minor": 3600,
+            "availability": "in_stock",
+            "issues": [],
+            "acknowledged": true,
+            "added_at": "2026-11-30T10:15:00Z"
+          }
+        ],
+        "totals": {
+          "subtotal_minor": 3600,
+          "discount_minor": 0,
+          "total_minor": 36.5
+        },
+        "checkout_allowed": true,
+        "created_at": "2026-11-30T10:15:00Z",
+        "updated_at": "2026-11-30T10:15:00Z",
+        "expires_at": "2026-12-30T10:15:00Z"
+      }
+    ]
+  },
+  "type": "object",
+  "required": [
+    "cart_id",
+    "owner",
+    "status",
+    "version",
+    "currency",
+    "lines",
+    "totals",
+    "checkout_allowed",
+    "created_at",
+    "updated_at",
+    "expires_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "cart_id": {
+      "type": "string",
+      "pattern": "^cart_[A-Za-z0-9]{8,32}$"
+    },
+    "owner": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "guest_token"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "guest"
+            },
+            "guest_token": {
+              "type": "string",
+              "pattern": "^gt_[A-Za-z0-9_-]{22,}$",
+              "description": "Opaque random token, at least 128 bits (REQ-010). No personal data."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "account_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "account"
+            },
+            "account_id": {
+              "type": "string",
+              "pattern": "^acct_[A-Za-z0-9]{8,32}$"
+            }
+          }
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "merged",
+        "expired",
+        "converted"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Incremented on every change; writes must send the version they read (REQ-009)."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 code."
+    },
+    "lines": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "cart-item.schema.json"
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "subtotal_minor",
+        "discount_minor",
+        "total_minor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "subtotal_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sum of line totals (out-of-stock lines contribute 0)."
+        },
+        "discount_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Cart-level promotions."
+        },
+        "total_minor": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checkout_allowed": {
+      "type": "boolean",
+      "description": "False while any line has unacknowledged issues or every line is out of stock (POL-003)."
+    },
+    "merged_from": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^cart_[A-Za-z0-9]{8,32}$"
+      },
+      "uniqueItems": true,
+      "description": "Guest carts merged into this cart (REQ-006)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "updated_at + 30 days for guest carts, + 90 days for account carts (REQ-007)."
+    }
+  },
+  "examples": [
+    {
+      "cart_id": "cart_K2m9Qx7Lp4",
+      "owner": {
+        "type": "account",
+        "account_id": "acct_5Tz81Ka0"
+      },
+      "status": "active",
+      "version": 7,
+      "currency": "USD",
+      "lines": [
+        {
+          "line_id": "ln_7Hq2",
+          "sku": "TEE-BLK-M",
+          "quantity": 2,
+          "purchase_limit": 10,
+          "unit_price_minor": 1800,
+          "price_at_add_minor": 1800,
+          "line_total_minor": 3600,
+          "availability": "in_stock",
+          "issues": [],
+          "acknowledged": true,
+          "added_at": "2026-11-30T10:15:00Z"
+        },
+        {
+          "line_id": "ln_9Lm4",
+          "sku": "LAMP-OAK",
+          "quantity": 1,
+          "purchase_limit": 10,
+          "unit_price_minor": 7200,
+          "price_at_add_minor": 6400,
+          "line_total_minor": 7200,
+          "availability": "limited",
+          "available_quantity": 1,
+          "issues": [
+            "price_increased",
+            "quantity_reduced"
+          ],
+          "acknowledged": false,
+          "added_at": "2026-11-27T18:02:41Z"
+        },
+        {
+          "line_id": "ln_3Rt8",
+          "sku": "SNK-LTD-9",
+          "quantity": 1,
+          "purchase_limit": 2,
+          "unit_price_minor": 14000,
+          "price_at_add_minor": 14000,
+          "line_total_minor": 0,
+          "availability": "out_of_stock",
+          "available_quantity": 0,
+          "issues": [
+            "out_of_stock"
+          ],
+          "acknowledged": false,
+          "added_at": "2026-12-01T08:30:00Z"
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 10800,
+        "discount_minor": 0,
+        "total_minor": 10800
+      },
+      "checkout_allowed": false,
+      "merged_from": [
+        "cart_G7n2Wd5Rv1"
+      ],
+      "created_at": "2026-11-27T18:02:41Z",
+      "updated_at": "2026-12-01T08:30:00Z",
+      "expires_at": "2027-03-01T08:30:00Z"
+    },
+    {
+      "cart_id": "cart_G7n2Wd5Rv1",
+      "owner": {
+        "type": "guest",
+        "guest_token": "gt_q8Z3vN0bXy71LmRk2PaT4w"
+      },
+      "status": "active",
+      "version": 2,
+      "currency": "USD",
+      "lines": [
+        {
+          "line_id": "ln_7Hq2",
+          "sku": "TEE-BLK-M",
+          "quantity": 2,
+          "purchase_limit": 10,
+          "unit_price_minor": 1800,
+          "price_at_add_minor": 1800,
+          "line_total_minor": 3600,
+          "availability": "in_stock",
+          "issues": [],
+          "acknowledged": true,
+          "added_at": "2026-11-30T10:15:00Z"
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 3600,
+        "discount_minor": 0,
+        "total_minor": 3600
+      },
+      "checkout_allowed": true,
+      "created_at": "2026-11-30T10:15:00Z",
+      "updated_at": "2026-11-30T10:15:00Z",
+      "expires_at": "2026-12-30T10:15:00Z"
+    },
+    {
+      "cart_id": "cart_E1x4Hc8Jn2",
+      "owner": {
+        "type": "guest",
+        "guest_token": "gt_Rk2PaT4wq8Z3vN0bXy71Lm"
+      },
+      "status": "active",
+      "version": 4,
+      "currency": "EUR",
+      "lines": [],
+      "totals": {
+        "subtotal_minor": 0,
+        "discount_minor": 0,
+        "total_minor": 0
+      },
+      "checkout_allowed": false,
+      "created_at": "2026-12-02T09:00:00Z",
+      "updated_at": "2026-12-02T09:05:00Z",
+      "expires_at": "2027-01-01T09:05:00Z"
+    }
+  ]
+}

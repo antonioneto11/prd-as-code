@@ -1,0 +1,23 @@
+# PRD as Code — minimal profile
+# For bug fixes, small features and simple workflows.
+spec_version: "0.1.0"
+
+product:
+  id: PROD-001
+  name: <Product or feature name>
+  version: "0.1.0"
+  status: proposed
+  owner: <team-or-person>
+
+profile: minimal
+
+artifacts:
+  context: prd.md
+  requirements: requirements.yaml
+  behaviors: features/
+
+validation:
+  schema_validation: required
+  reference_integrity: required
+  behavioral_coverage: required
+  human_approval: required

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:policy",
+  "title": "Business rules and policies (policies.yaml)",
+  "description": "Business rules state domain constraints; policies are enforceable boundaries with an explicit consequence when violated. Two active policies on the same subject with opposite effects are a conflict unless precedence or an accepted decision resolves it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+    "policies": { "type": "array", "items": { "$ref": "#/$defs/policy" } }
+  },
+  "$defs": {
+    "rule": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["statement", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^RULE-[0-9]{3,}$" },
+        "statement": { "type": "string", "minLength": 10 },
+        "status": { "$ref": "urn:prd-as-code:schema:common#/$defs/lifecycleStatus" },
+        "rationale": { "type": "string" },
+        "source": { "type": "string", "description": "Origin of the rule: regulation, contract, internal policy, domain convention." },
+        "applies_to": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|UC|CTR|SM)-[0-9]{3,}$" }, "uniqueItems": true },
+        "conflicts_with": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|RULE|POL)-[0-9]{3,}$" }, "uniqueItems": true }
+      },
+      "unevaluatedProperties": false
+    },
+    "policy": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["statement", "enforcement", "on_violation", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^POL-[0-9]{3,}$" },
+        "statement": { "type": "string", "minLength": 10 },
+        "status": { "$ref": "urn:prd-as-code:schema:common#/$defs/lifecycleStatus" },
+        "subject": { "type": "string", "description": "What the policy governs, as a stable key (e.g. 'purchase.amount'). Used for conflict detection." },
+        "effect": { "enum": ["allow", "deny", "require"] },
+        "precedence": { "type": "integer", "description": "Higher precedence wins when two policies on the same subject disagree." },
+        "enforcement": { "enum": ["hard", "soft", "advisory"] },
+        "on_violation": { "enum": ["block", "escalate", "warn", "log"] },
+        "condition": {
+          "type": "object",
+          "required": ["language", "expression"],
+          "additionalProperties": false,
+          "properties": {
+            "language": { "type": "string", "description": "e.g. cel, rego, jsonlogic, pseudo" },
+            "expression": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rules": { "type": "array", "items": { "type": "string", "pattern": "^RULE-[0-9]{3,}$" }, "uniqueItems": true },
+        "applies_to": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|UC|CTR|SM|PER)-[0-9]{3,}$" }, "uniqueItems": true },
+        "conflicts_with": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|RULE|POL)-[0-9]{3,}$" }, "uniqueItems": true }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

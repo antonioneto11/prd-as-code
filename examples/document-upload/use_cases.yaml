@@ -1,0 +1,100 @@
+use_cases:
+  - id: UC-001
+    title: Applicant uploads a supporting document
+    status: proposed
+    actors: [PER-001]
+    objectives: [OBJ-001, OBJ-002]
+    trigger: The case asks the applicant for a document, for example proof of address.
+    preconditions:
+      - The applicant is signed in and owns an open case that requests the document
+    main_flow:
+      - The applicant chooses one or more files from their device or camera
+      - The interface checks each file's type and size and lists accepted formats next to any file it refuses
+      - The system creates an upload session and the client transfers the file in chunks, showing progress
+      - When the last chunk is confirmed the document enters the uploaded status, then scanning
+      - The scan returns a clean verdict and the document becomes available
+      - The applicant sees "Received" next to the document and may leave the page at any point after the transfer completes
+    alternate_flows:
+      - name: Unsupported file
+        condition: The file type is not accepted or the file is empty or larger than 25 MB
+        steps:
+          - The interface refuses the file before transfer and says which types and sizes are accepted
+      - name: Threat detected
+        condition: The scan detects malware
+        steps:
+          - The document is quarantined and never shown to a reviewer
+          - The applicant is told the file could not be accepted and asked to upload a different copy
+      - name: File cannot be scanned
+        condition: The file is password-protected, corrupted, or its content does not match its type
+        steps:
+          - The document is rejected and the applicant is told why and how to fix it
+    postconditions:
+      - The document has exactly one final status and a status-changed event was published for each transition
+
+  - id: UC-002
+    title: Applicant resumes an interrupted upload
+    status: proposed
+    actors: [PER-001]
+    objectives: [OBJ-001]
+    trigger: The connection drops or the browser is closed during a transfer.
+    preconditions:
+      - An upload session exists and is less than 24 hours old
+    main_flow:
+      - The applicant returns to the case on the same or another device
+      - The interface shows the incomplete upload with the percentage already received
+      - The applicant selects the same file again, or the client still holds it
+      - The client asks the server for the last confirmed chunk and continues from the next one
+      - The upload completes and continues as in UC-001
+    alternate_flows:
+      - name: Session expired
+        condition: More than 24 hours have passed since the session was created
+        steps:
+          - The interface explains that the upload expired and offers to start again
+      - name: Different file selected
+        condition: The selected file's size or checksum differs from the one in the session
+        steps:
+          - The interface asks the applicant to choose the original file or start a new upload
+    postconditions:
+      - Chunks already received were not sent twice
+
+  - id: UC-003
+    title: Reviewer examines a submitted document
+    status: proposed
+    actors: [PER-002]
+    objectives: [OBJ-002]
+    trigger: A document on a case assigned to the reviewer becomes available.
+    preconditions:
+      - The reviewer is assigned to the case
+    main_flow:
+      - The reviewer opens the case and sees every document with its status
+      - The reviewer previews an available document in the browser
+      - The access is recorded in the audit log
+    alternate_flows:
+      - name: Document not yet available
+        condition: The document is uploaded, scanning, quarantined or rejected
+        steps:
+          - The document is listed with its status but its content cannot be opened or downloaded
+    postconditions:
+      - The reviewer has only ever been served content with a clean verdict
+
+  - id: UC-004
+    title: Document is deleted
+    status: proposed
+    actors: [PER-001, PER-003]
+    objectives: [OBJ-002]
+    trigger: The applicant deletes a document, or the retention period of a closed case ends.
+    preconditions:
+      - The document exists
+    main_flow:
+      - The applicant chooses "Delete" on a document and confirms, or the retention job selects documents whose retention period has ended
+      - The system checks whether a legal hold applies to the case
+      - The content becomes inaccessible immediately and is removed from primary storage
+      - The deletion is recorded in the audit log and the document is purged from backups within 30 days
+    alternate_flows:
+      - name: Legal hold
+        condition: The workspace administrator has placed the case under legal hold
+        steps:
+          - Deletion is refused and the applicant is told the document must be kept for now
+          - The retention job skips the document and re-evaluates it after the hold is lifted
+    postconditions:
+      - No copy of the deleted document is retrievable after 30 days

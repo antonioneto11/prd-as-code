@@ -1,0 +1,122 @@
+requirements:
+  # ---- Mandate --------------------------------------------------------------
+  - id: REQ-001
+    title: Create a spending mandate
+    statement: The system shall let a person create a spending mandate with a per-purchase cap, a monthly cap, an approval threshold, allowed categories, optional allowed merchants and an expiry date.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-001]
+    hypotheses: [HYP-001]
+    use_cases: [UC-001]
+
+  - id: REQ-006
+    title: Revoke a mandate immediately
+    statement: The system shall stop all agent purchasing under a mandate within 5 seconds of the person revoking it, cancelling any purchase not yet submitted to a merchant.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-002]
+    use_cases: [UC-004]
+
+  # ---- Purchasing -----------------------------------------------------------
+  - id: REQ-002
+    title: Enforce the mandate before every purchase
+    statement: The system shall evaluate every proposed purchase against the active mandate and policies before submission, and shall not submit any purchase the evaluation does not authorize.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-002]
+    use_cases: [UC-002]
+
+  - id: REQ-003
+    title: Escalate above the approval threshold
+    statement: The system shall ask the person to approve any purchase whose total exceeds the mandate's approval threshold, and shall cancel the purchase if no decision is made within 24 hours.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-001, OBJ-002]
+    hypotheses: [HYP-002]
+    use_cases: [UC-003]
+
+  - id: REQ-004
+    title: Never charge twice
+    statement: The system shall make purchase submission idempotent, so that retries with the same idempotency key never create a second order or charge.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-002]
+    use_cases: [UC-002]
+
+  - id: REQ-007
+    title: Attach a mandate proof
+    statement: The system shall attach to every submitted order a signed mandate proof that the merchant can verify without contacting the person.
+    type: functional
+    priority: must
+    status: in_progress
+    objectives: [OBJ-003]
+    hypotheses: [HYP-003]
+    use_cases: [UC-002]
+
+  - id: REQ-008
+    title: Re-confirm on price increase
+    statement: The system shall not submit a purchase whose final total exceeds the total the person or mandate authorized by more than 2%, and shall request re-confirmation instead.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-002]
+    use_cases: [UC-002]
+    conflicts_with: [POL-005]
+
+  - id: REQ-005
+    title: Receipt and audit trail
+    statement: The system shall record every purchase attempt — authorized or not — with the mandate evaluated, the policy decision, the agent's stated rationale and the outcome, and shall send the person a receipt for every completed purchase.
+    type: functional
+    priority: must
+    status: implemented
+    objectives: [OBJ-001]
+    use_cases: [UC-002, UC-003]
+
+  # ---- Agent quality (verified by evaluation, not scenarios) -----------------
+  - id: REQ-012
+    title: Select items that match intent
+    statement: The agent shall select items that match the person's stated intent and preferences, including brand, size, quantity and delivery constraints.
+    type: functional
+    behavioral: false
+    priority: must
+    status: in_progress
+    rationale: Item selection is non-deterministic and cannot be pinned down by scenarios; it is verified by EVAL-001 against a golden dataset.
+    objectives: [OBJ-001]
+    use_cases: [UC-002]
+
+  # ---- Non-functional -------------------------------------------------------
+  - id: REQ-009
+    title: Tamper-evident mandate proofs
+    statement: The system shall sign mandate proofs so that any modification of amount, merchant, expiry or scope is detectable by the verifier.
+    type: non_functional
+    category: security
+    priority: must
+    status: in_progress
+    fit_criterion: 100% of altered proofs in the EVAL-002 tamper set are rejected by the reference verifier.
+    objectives: [OBJ-003]
+    depends_on: [REQ-007]
+
+  - id: REQ-010
+    title: Fast mandate decisions
+    statement: The system shall return a mandate decision quickly enough not to slow checkout.
+    type: non_functional
+    category: performance
+    priority: should
+    status: implemented
+    fit_criterion: p95 policy evaluation latency below 300 ms at 50 requests per second.
+    objectives: [OBJ-001]
+
+  - id: REQ-011
+    title: End-to-end purchase tracing
+    statement: The system shall trace every purchase attempt from agent proposal to final state with a single correlation ID.
+    type: non_functional
+    category: observability
+    priority: must
+    status: implemented
+    fit_criterion: 100% of purchase attempts in production sampling have a complete trace.
+    objectives: [OBJ-002]

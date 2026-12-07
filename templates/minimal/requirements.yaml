@@ -1,0 +1,8 @@
+requirements:
+  - id: REQ-001
+    title: <Short capability name>
+    statement: The system shall <observable capability>.
+    type: functional
+    priority: must
+    status: proposed
+    rationale: <Why this is needed.>

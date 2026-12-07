@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:contract-annotation",
+  "title": "Data contract annotation (x-prd)",
+  "description": "Every JSON Schema in a product's contracts directory carries an 'x-prd' object that gives it an identity in the product graph. Its 'examples' must validate against the schema and its 'x-prd.invalid_examples' must not.",
+  "type": "object",
+  "required": ["id", "implements"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^CTR-[0-9]{3,}$" },
+    "title": { "type": "string" },
+    "status": { "$ref": "urn:prd-as-code:schema:common#/$defs/lifecycleStatus" },
+    "kind": { "enum": ["entity", "request", "response", "event", "command", "message", "file"] },
+    "implements": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(REQ|UC|RULE|POL)-[0-9]{3,}$" }, "uniqueItems": true },
+    "invalid_examples": { "type": "array" }
+  }
+}

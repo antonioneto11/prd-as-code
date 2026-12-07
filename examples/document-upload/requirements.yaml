@@ -1,0 +1,167 @@
+requirements:
+  # ---- Functional ----------------------------------------------------------
+  - id: REQ-001
+    title: Accept only supported file types and sizes
+    statement: >-
+      The system shall accept PDF, JPEG, PNG and HEIC files between 1 byte and
+      25 MB, up to 10 files per upload request, shall check type and size in the
+      client before any bytes are transferred, and shall re-check the detected
+      content type on the server, rejecting files whose content does not match
+      their declared type.
+    type: functional
+    priority: must
+    status: proposed
+    rationale: >-
+      Client-side checks spare applicants a wasted upload; the server-side check is
+      the actual control, because a client can be bypassed or a file renamed.
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    hypotheses: [HYP-002]
+    use_cases: [UC-001]
+
+  - id: REQ-002
+    title: Resume interrupted uploads
+    statement: >-
+      The system shall transfer files in 5 MB chunks and, after an interruption,
+      shall resume from the last chunk the server confirmed, for up to 24 hours
+      after the upload session was created.
+    type: functional
+    priority: must
+    status: proposed
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    hypotheses: [HYP-001]
+    use_cases: [UC-002]
+    depends_on: [REQ-001]
+
+  - id: REQ-003
+    title: Scan every file before it becomes available
+    statement: >-
+      The system shall move each completed upload through the lifecycle
+      uploaded → scanning → available | quarantined | rejected, shall make a file
+      available only after a clean malware verdict, shall quarantine files with a
+      detection, and shall reject files that cannot be scanned (for example
+      password-protected or corrupted files).
+    type: functional
+    priority: must
+    status: proposed
+    rationale: A file that cannot be scanned cannot be shown to be safe, so it is treated as unsafe.
+    problems: [PROB-002]
+    objectives: [OBJ-002]
+    hypotheses: [HYP-003]
+    use_cases: [UC-001, UC-003]
+
+  - id: REQ-004
+    title: Show and publish document status
+    statement: >-
+      The system shall show the applicant the current status of each document,
+      with a plain-language reason and next step for quarantined or rejected
+      documents, and shall publish a status-changed event for every lifecycle
+      transition.
+    type: functional
+    priority: must
+    status: proposed
+    objectives: [OBJ-001, OBJ-002]
+    hypotheses: [HYP-003]
+    use_cases: [UC-001, UC-003]
+    depends_on: [REQ-003]
+
+  - id: REQ-005
+    title: Delete documents on request and at end of retention
+    statement: >-
+      The system shall let the owner of a document delete it, shall automatically
+      delete each document when its retention period ends (by default 180 days
+      after the related case closes), shall suspend both while a legal hold applies
+      to the case, and shall purge deleted documents from backups within 30 days.
+    type: functional
+    priority: must
+    status: proposed
+    problems: [PROB-002]
+    objectives: [OBJ-002]
+    use_cases: [UC-004]
+
+  - id: REQ-006
+    title: Restrict document access by status and role
+    statement: >-
+      The system shall let case reviewers preview and download only documents in
+      the available status for cases assigned to them, and shall not serve the
+      content of documents that are uploaded, scanning, quarantined or rejected to
+      any end-user role.
+    type: functional
+    priority: must
+    status: proposed
+    problems: [PROB-002]
+    objectives: [OBJ-002]
+    use_cases: [UC-003]
+    depends_on: [REQ-003]
+
+  # ---- Non-functional ------------------------------------------------------
+  - id: REQ-007
+    title: Protect documents in transit and at rest
+    statement: >-
+      The system shall encrypt documents in transit and at rest, and shall
+      authorise every chunk upload with a single-use, short-lived signed URL bound
+      to one upload session.
+    type: non_functional
+    category: security
+    priority: must
+    status: proposed
+    behavioral: true
+    fit_criterion: >-
+      TLS 1.2 or later on every endpoint; AES-256 encryption at rest with keys
+      rotated at least every 12 months; signed upload URLs expire 15 minutes after
+      issue; 0 critical or high findings in the pre-launch penetration test.
+    objectives: [OBJ-002]
+    use_cases: [UC-001, UC-002]
+
+  - id: REQ-008
+    title: Treat documents and their metadata as personal data
+    statement: >-
+      The system shall keep document content, original filenames and extracted
+      text out of application logs, analytics and error reports, and shall record
+      every access to document content in an audit log.
+    type: non_functional
+    category: privacy
+    priority: must
+    status: proposed
+    fit_criterion: >-
+      0 occurrences of document content or original filenames in a weekly
+      automated scan of logs and analytics events; 100% of content reads and
+      deletions appear in the audit log within 60 seconds, retained for 2 years.
+    rationale: Filenames such as "passport_jane_doe.jpg" are personal data in their own right.
+    objectives: [OBJ-002]
+
+  - id: REQ-009
+    title: Make the upload interface accessible
+    statement: >-
+      The upload interface shall be fully operable by keyboard and assistive
+      technology, and shall announce progress, status changes and errors to
+      screen readers without requiring the user to move focus.
+    type: non_functional
+    category: accessibility
+    priority: must
+    status: proposed
+    behavioral: true
+    fit_criterion: >-
+      Conforms to WCAG 2.2 level AA; 0 blocking issues in an audit with two
+      screen readers on desktop and mobile; drag-and-drop is never the only way
+      to choose a file.
+    objectives: [OBJ-001]
+    use_cases: [UC-001]
+
+  - id: REQ-010
+    title: Keep uploads and scans fast
+    statement: >-
+      The system shall acknowledge each uploaded chunk and complete malware
+      scanning within defined time budgets under expected peak load.
+    type: non_functional
+    category: performance
+    priority: should
+    status: proposed
+    fit_criterion: >-
+      Chunk acknowledgement p95 below 300 ms server-side; time from upload
+      completion to a final verdict (available, quarantined or rejected) p95 at or
+      below 60 seconds and p99 at or below 5 minutes for files up to 25 MB, at 3x
+      the current peak hourly upload volume.
+    objectives: [OBJ-001]
+    hypotheses: [HYP-003]

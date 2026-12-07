@@ -1,0 +1,79 @@
+metrics:
+  - id: MET-001
+    title: First-session upload completion rate
+    kind: primary
+    definition: >-
+      Applicants who reach a final status of available for every document
+      requested in a case within the session in which they started uploading,
+      divided by applicants who started at least one upload in that period.
+      Segmented by device class and connection type. Excludes internal test workspaces.
+    unit: percent
+    direction: increase
+    baseline: 61
+    target: 75
+    window: rolling 28 days
+    data_source: Document status-changed events joined to client upload-session events
+    status: proposed
+    measures: [OBJ-001, HYP-001, HYP-002, HYP-003]
+
+  - id: MET-002
+    title: Content served without a clean verdict
+    kind: primary
+    definition: >-
+      Count of content reads (preview or download) served for a document whose
+      status at the time of the read was not available. Any non-zero value is an incident.
+    unit: count
+    direction: maintain
+    baseline: null
+    target: 0
+    window: calendar month
+    data_source: Audit log of content reads joined to document status history
+    status: proposed
+    measures: [OBJ-002, REQ-006]
+
+  - id: MET-003
+    title: On-schedule deletion rate
+    kind: secondary
+    definition: >-
+      Documents whose retention period ended in the window and were removed from
+      primary storage within 24 hours of that moment, divided by all documents
+      whose retention period ended in the window and were not under legal hold.
+    unit: percent
+    direction: increase
+    baseline: null
+    target: 99.9
+    window: calendar month
+    data_source: Retention job run log and audit log
+    status: proposed
+    measures: [OBJ-002, REQ-005]
+
+  - id: MET-004
+    title: Time to final verdict (p95)
+    kind: guardrail
+    definition: >-
+      95th percentile of the time between the uploaded and the first final status
+      (available, quarantined or rejected) for files up to 25 MB.
+      Guards against scanning making the experience slower than applicants tolerate.
+    unit: seconds
+    direction: maintain
+    baseline: null
+    target: 60
+    window: rolling 7 days
+    data_source: Document status-changed events
+    status: proposed
+    measures: [HYP-003, REQ-010]
+
+  - id: MET-005
+    title: Server-side type and size rejection rate
+    kind: diagnostic
+    definition: >-
+      Uploads rejected by the server because of file type, content mismatch or
+      size, divided by all completed uploads.
+    unit: percent
+    direction: decrease
+    baseline: 7.8
+    target: 3.5
+    window: rolling 28 days
+    data_source: Document status-changed events with reason codes
+    status: proposed
+    measures: [HYP-002, REQ-001]

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:example:shopping-cart:cart-updated-event",
+  "title": "cart.updated event",
+  "description": "Published after every committed cart change, including system changes (repricing, stock reductions, expiry). Consumers include analytics (MET-001, MET-002), recommendations and abandoned-cart messaging. Carries no personal data.",
+  "x-prd": {
+    "id": "CTR-003",
+    "kind": "event",
+    "status": "approved",
+    "implements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010"],
+    "invalid_examples": [
+      {
+        "event_id": "evt_01JEX3", "event_type": "cart.updated", "occurred_at": "2026-12-01T08:30:00Z",
+        "cart_id": "cart_K2m9Qx7Lp4", "cart_version": 8, "actor": "account",
+        "change": "carts_merged", "skus": ["SNK-LTD-9"], "total_minor": 28000, "currency": "USD"
+      },
+      {
+        "event_id": "evt_01JEX4", "event_type": "cart.changed", "occurred_at": "2026-12-01T08:30:00Z",
+        "cart_id": "cart_K2m9Qx7Lp4", "cart_version": 8, "actor": "guest",
+        "change": "item_added", "skus": ["MUG-12OZ"], "total_minor": 950, "currency": "USD"
+      },
+      {
+        "event_id": "evt_01JEX5", "event_type": "cart.updated", "occurred_at": "2026-12-01T08:30:00Z",
+        "cart_id": "cart_K2m9Qx7Lp4", "cart_version": 8, "actor": "guest",
+        "change": "item_added", "skus": [], "total_minor": 950, "currency": "USD"
+      }
+    ]
+  },
+  "type": "object",
+  "required": ["event_id", "event_type", "occurred_at", "cart_id", "cart_version", "actor", "change", "skus", "total_minor", "currency"],
+  "additionalProperties": false,
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^evt_[A-Za-z0-9]{6,32}$", "description": "Unique per event; consumers deduplicate on it." },
+    "event_type": { "const": "cart.updated" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "cart_id": { "type": "string", "pattern": "^cart_[A-Za-z0-9]{8,32}$" },
+    "cart_version": { "type": "integer", "minimum": 1, "description": "Cart version after the change; lets consumers order events per cart." },
+    "actor": { "enum": ["guest", "account", "system"], "description": "Who caused the change. 'system' covers repricing, stock reductions, limit reductions and expiry." },
+    "change": { "enum": ["item_added", "quantity_changed", "item_removed", "cart_repriced", "stock_adjusted", "carts_merged", "cart_expired"] },
+    "skus": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$" },
+      "description": "SKUs whose lines were affected. May be empty only for cart_expired."
+    },
+    "merged_from_cart_id": { "type": "string", "pattern": "^cart_[A-Za-z0-9]{8,32}$", "description": "Required when change is carts_merged." },
+    "capped_skus": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "SKUs whose merged quantity was reduced to the purchase limit or available stock." },
+    "total_minor": { "type": "integer", "minimum": 0, "description": "Cart total after the change, in minor units." },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "change": { "const": "carts_merged" } }, "required": ["change"] },
+      "then": { "required": ["merged_from_cart_id"] }
+    },
+    {
+      "if": { "properties": { "change": { "not": { "const": "cart_expired" } } }, "required": ["change"] },
+      "then": { "properties": { "skus": { "minItems": 1 } } }
+    }
+  ],
+  "examples": [
+    {
+      "event_id": "evt_01JEW9", "event_type": "cart.updated", "occurred_at": "2026-11-30T10:15:00Z",
+      "cart_id": "cart_G7n2Wd5Rv1", "cart_version": 2, "actor": "guest",
+      "change": "item_added", "skus": ["TEE-BLK-M"], "total_minor": 3600, "currency": "USD"
+    },
+    {
+      "event_id": "evt_01JEX2", "event_type": "cart.updated", "occurred_at": "2026-12-01T08:29:58Z",
+      "cart_id": "cart_K2m9Qx7Lp4", "cart_version": 6, "actor": "account",
+      "change": "carts_merged", "skus": ["SNK-LTD-9", "MUG-12OZ"], "merged_from_cart_id": "cart_G7n2Wd5Rv1",
+      "capped_skus": ["SNK-LTD-9"], "total_minor": 28950, "currency": "USD"
+    },
+    {
+      "event_id": "evt_01JEX7", "event_type": "cart.updated", "occurred_at": "2026-12-01T08:30:00Z",
+      "cart_id": "cart_K2m9Qx7Lp4", "cart_version": 7, "actor": "system",
+      "change": "stock_adjusted", "skus": ["LAMP-OAK"], "total_minor": 10800, "currency": "USD"
+    },
+    {
+      "event_id": "evt_01JFA1", "event_type": "cart.updated", "occurred_at": "2026-12-30T10:15:00Z",
+      "cart_id": "cart_G7n2Wd5Rv1", "cart_version": 3, "actor": "system",
+      "change": "cart_expired", "skus": [], "total_minor": 3600, "currency": "USD"
+    }
+  ]
+}

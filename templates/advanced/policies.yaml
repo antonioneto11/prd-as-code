@@ -1,0 +1,19 @@
+rules:
+  - id: RULE-001
+    title: <Domain constraint>
+    statement: <A fact about the domain that the product must respect.>
+    status: proposed
+    source: <Regulation, contract or business convention>
+    applies_to: [REQ-001]
+
+policies:
+  - id: POL-001
+    title: <Enforceable boundary>
+    statement: <What is allowed, denied or required, and when.>
+    status: proposed
+    subject: <stable.subject.key>
+    effect: deny
+    enforcement: hard
+    on_violation: block
+    rules: [RULE-001]
+    applies_to: [REQ-001]

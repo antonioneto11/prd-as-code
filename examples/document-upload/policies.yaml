@@ -1,0 +1,78 @@
+rules:
+  - id: RULE-001
+    title: Keep documents no longer than necessary
+    statement: >-
+      Personal documents may be kept only for as long as they are needed for the
+      case they were collected for, plus a configured retention period
+      (default 180 days after the case closes, maximum 2 years).
+    status: proposed
+    source: Storage-limitation principle of applicable data-protection regulation; customer data-processing agreement
+    applies_to: [REQ-005, UC-004, CTR-002]
+
+  - id: RULE-002
+    title: Unverified files never reach a person
+    statement: >-
+      A file that has not received a clean malware verdict, including a file that
+      could not be scanned, must not be delivered to a reviewer or any other user.
+    status: proposed
+    source: Internal security standard, following incident review EVD-004
+    applies_to: [REQ-003, REQ-006, UC-003]
+
+  - id: RULE-003
+    title: A legal hold suspends deletion
+    statement: >-
+      While a case is under legal hold, none of its documents may be deleted by
+      any party or process, and retention periods stop running until the hold is lifted.
+    status: proposed
+    source: Customer legal and records-management obligations
+    applies_to: [REQ-005, UC-004]
+
+policies:
+  - id: POL-001
+    title: Serve content only for available documents
+    statement: >-
+      Deny any request for the content of a document whose status is not
+      available, regardless of the requester's role.
+    status: proposed
+    subject: document.content.read
+    effect: deny
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: document.status != "available"
+    rules: [RULE-002]
+    applies_to: [REQ-003, REQ-006, UC-003, CTR-002]
+
+  - id: POL-002
+    title: Owners may delete their own documents
+    statement: >-
+      Allow the applicant who uploaded a document to delete it at any time.
+    status: proposed
+    subject: document.delete
+    effect: allow
+    precedence: 10
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: request.actor.id == document.owner_id
+    rules: [RULE-001]
+    applies_to: [REQ-005, UC-004, PER-001]
+
+  - id: POL-003
+    title: No deletion under legal hold
+    statement: >-
+      Deny deletion of any document whose case is under legal hold, by any actor
+      or by the retention job. Takes precedence over POL-002.
+    status: proposed
+    subject: document.delete
+    effect: deny
+    precedence: 100
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: document.case.legal_hold == true
+    rules: [RULE-003]
+    applies_to: [REQ-005, UC-004]

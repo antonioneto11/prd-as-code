@@ -1,0 +1,117 @@
+hypotheses:
+  - id: HYP-001
+    title: Resumable uploads raise mobile completion
+    statement: >-
+      We believe that resuming interrupted uploads from the last confirmed chunk,
+      instead of restarting them, for applicants on mobile connections will raise
+      first-session upload completion by at least 10 percentage points.
+    status: untested
+    confidence: medium
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    personas: [PER-001]
+    evidence: [EVD-001]
+    metrics: [MET-001]
+    assumptions:
+      - A meaningful share of failures are caused by transient network loss rather than by file problems
+      - Applicants return to the flow within 24 hours of an interruption
+    validation_criteria: >-
+      In a 50/50 rollout over 4 weeks with at least 5,000 mobile applicants per arm,
+      MET-001 for mobile applicants is at least 10 percentage points higher in the
+      resumable arm (95% confidence interval excluding zero).
+    falsification_criteria: >-
+      The difference in MET-001 for mobile applicants is below 3 percentage points,
+      or fewer than 20% of interrupted uploads are ever resumed.
+
+  - id: HYP-002
+    title: Checking type and size before transfer prevents wasted uploads
+    statement: >-
+      We believe that validating file type and size in the browser before any bytes
+      are sent, with a message that says what is accepted, for applicants will halve
+      server-side type and size rejections and reduce upload-related support contacts.
+    status: untested
+    confidence: high
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    personas: [PER-001]
+    evidence: [EVD-002, EVD-003]
+    metrics: [MET-005, MET-001]
+    assumptions:
+      - Most rejected files are rejected for type or size, not for content
+    validation_criteria: >-
+      Within 4 weeks of launch MET-005 falls by at least 50% against the 4 weeks
+      before launch, and upload-related support contacts per 1,000 applicants fall
+      by at least 30%.
+    falsification_criteria: >-
+      MET-005 falls by less than 15%, or support contacts per 1,000 applicants do
+      not fall at all.
+
+  - id: HYP-003
+    title: A visible scanning state does not cost completion
+    statement: >-
+      We believe that holding documents in a visible "scanning" state for up to a
+      minute, rather than showing them as accepted immediately, for applicants will
+      not reduce first-session completion as long as scan time stays under 60 seconds at p95.
+    status: untested
+    confidence: medium
+    problems: [PROB-002]
+    objectives: [OBJ-001, OBJ-002]
+    personas: [PER-001]
+    evidence: [EVD-003]
+    metrics: [MET-004, MET-001]
+    assumptions:
+      - Applicants can leave the page while scanning continues and are told the outcome later
+    validation_criteria: >-
+      With MET-004 at or below 60 seconds, MET-001 in the scanning cohort is within
+      2 percentage points of the pre-launch baseline over 4 weeks.
+    falsification_criteria: >-
+      MET-001 drops by more than 2 percentage points while MET-004 is at or below
+      60 seconds, or more than 10% of applicants leave the flow during the scanning state.
+
+evidence:
+  - id: EVD-001
+    title: Upload funnel analysis, previous quarter
+    type: analytics
+    summary: >-
+      Of 48,200 upload attempts, 31% of files over 10 MB sent over cellular networks
+      failed before completion, against 6% on fixed broadband. 44% of applicants
+      whose upload failed did not retry in the same session.
+    source: product analytics, upload funnel dashboard
+    collected_on: "2026-09-30"
+    sample_size: 48200
+    strength: strong
+    supports: [HYP-001]
+  - id: EVD-002
+    title: Support ticket review
+    type: support_tickets
+    summary: >-
+      420 upload-related tickets in one quarter. 38% concerned a file "not being
+      accepted" (mostly HEIC photos and files over the size limit), 27% concerned
+      uploads that failed part-way, 9% asked whether a document had been deleted.
+    source: support desk, tag "documents"
+    collected_on: "2026-10-15"
+    sample_size: 420
+    strength: moderate
+    supports: [HYP-002]
+  - id: EVD-003
+    title: Moderated usability test of the upload prototype
+    type: usability_test
+    summary: >-
+      8 participants on phones. 7 of 8 understood a "Checking your file for
+      viruses" state and did not retry; all 8 corrected a wrong file type
+      immediately when told before the upload which formats are accepted. 2 of 8
+      using a screen reader missed status changes that were shown only visually.
+    collected_on: "2026-11-04"
+    sample_size: 8
+    strength: weak
+    supports: [HYP-002, HYP-003]
+  - id: EVD-004
+    title: Internal security incident review
+    type: incident
+    summary: >-
+      A reviewer opened a macro-enabled document uploaded as "proof of address";
+      endpoint protection blocked the payload. The review found no scanning on
+      upload and 2.1 million stored documents from cases closed more than a year earlier.
+    collected_on: "2026-08-21"
+    sample_size: 1
+    strength: anecdotal

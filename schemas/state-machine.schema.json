@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:state-machine",
+  "title": "State machines (state_machines.yaml)",
+  "description": "Allowed lifecycle states and transitions of a domain entity. Validators check that transitions use declared states, every state is reachable, and every non-terminal state can progress.",
+  "type": "object",
+  "required": ["state_machines"],
+  "additionalProperties": false,
+  "properties": {
+    "state_machines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stateMachine" } }
+  },
+  "$defs": {
+    "stateMachine": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["entity", "initial", "states", "transitions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^SM-[0-9]{3,}$" },
+        "entity": { "type": "string", "minLength": 1 },
+        "initial": { "type": "string", "minLength": 1 },
+        "states": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+              "terminal": { "type": "boolean", "default": false },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "event"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "event": { "type": "string", "minLength": 1 },
+              "guard": { "type": "string" },
+              "requirements": { "type": "array", "items": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" }, "uniqueItems": true },
+              "policies": { "type": "array", "items": { "type": "string", "pattern": "^(POL|RULE)-[0-9]{3,}$" }, "uniqueItems": true }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

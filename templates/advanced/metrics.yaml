@@ -1,0 +1,23 @@
+metrics:
+  - id: MET-001
+    title: <Primary outcome metric>
+    kind: primary
+    definition: <Numerator / denominator, population and filters.>
+    unit: percent
+    direction: increase
+    baseline: null
+    target: null
+    window: rolling 28 days
+    data_source: <Where the data comes from>
+    status: proposed
+    measures: [OBJ-001, HYP-001]
+
+  - id: MET-002
+    title: <Guardrail metric>
+    kind: guardrail
+    definition: <Something that must not get worse, e.g. error or harm rate.>
+    unit: percent
+    direction: maintain
+    data_source: <Where the data comes from>
+    status: proposed
+    measures: [OBJ-001]

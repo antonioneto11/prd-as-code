@@ -1,0 +1,52 @@
+requirements:
+  - id: REQ-001
+    title: Request a reset link
+    statement: The system shall email a password reset link to the address on file when a user requests a reset for that address.
+    type: functional
+    priority: must
+    status: implemented
+
+  - id: REQ-002
+    title: No account enumeration
+    statement: The system shall show the same confirmation message and take the same time to respond whether or not the submitted email belongs to an account.
+    type: functional
+    priority: must
+    status: implemented
+    rationale: Revealing which emails have accounts helps attackers target them.
+
+  - id: REQ-003
+    title: Single-use, expiring links
+    statement: The system shall accept a reset link only once and only within 30 minutes of issuing it.
+    type: functional
+    priority: must
+    status: implemented
+
+  - id: REQ-004
+    title: Password strength
+    statement: The system shall reject new passwords shorter than 12 characters or found in the breached-password list.
+    type: functional
+    priority: must
+    status: implemented
+
+  - id: REQ-005
+    title: Sign out other sessions
+    statement: The system shall end all of the user's existing sessions after a successful password reset.
+    type: functional
+    priority: should
+    status: implemented
+
+  - id: REQ-006
+    title: Rate limiting
+    statement: The system shall accept at most 5 reset requests per email address and 20 per client IP address in any rolling hour.
+    type: functional
+    priority: must
+    status: implemented
+
+  - id: REQ-007
+    title: Delivery latency
+    statement: The system shall hand the reset email to the delivery provider quickly enough that users are not left waiting.
+    type: non_functional
+    category: performance
+    priority: should
+    status: implemented
+    fit_criterion: p95 time from request to provider acceptance under 10 seconds.

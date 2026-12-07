@@ -1,0 +1,14 @@
+evaluations:
+  - id: EVAL-001
+    title: Item selection matches stated intent
+    description: Given a purchase intent and catalog snapshot, the agent's chosen item must satisfy every explicit constraint.
+    evaluates: [REQ-012]
+    method: golden_dataset
+    dataset: golden_datasets/item-selection.jsonl
+    grader: Rule-based check of each expected constraint, with model-graded review of free-text preferences; disagreements go to human review.
+    metrics: [MET-006]
+    thresholds:
+      - { measure: constraint_match_rate, operator: ">=", value: 0.95 }
+      - { measure: wrong_quantity_rate, operator: "<=", value: 0.01 }
+    cadence: per_change
+    status: active

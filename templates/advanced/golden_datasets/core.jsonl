@@ -1,0 +1,2 @@
+{"id": "case-001", "input": {"description": "<typical request>"}, "expected": {"decision": "allow"}, "tags": ["happy_path"]}
+{"id": "case-002", "input": {"description": "<request that POL-001 must block>"}, "expected": {"decision": "deny"}, "tags": ["policy"]}
