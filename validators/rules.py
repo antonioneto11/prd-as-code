@@ -17,6 +17,7 @@ RULES: dict[str, tuple[str, str]] = {
     "VAL-009": ("schema_validation", "Artifacts required by the declared profile must be present."),
     "VAL-010": ("traceability", "The committed traceability matrix must match the specification."),
     "VAL-011": ("state_machines", "State machines must be well-formed."),
+    "VAL-013": ("placeholders", "Template placeholders such as <Short capability name> must be replaced."),
     "VAL-012": ("intent_traceability", "Requirements should trace to intent; objectives should be measured."),
 }
 

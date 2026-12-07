@@ -1,0 +1,85 @@
+rules:
+  - id: RULE-001
+    title: Caps apply to the total landed cost
+    statement: A purchase amount, when compared with any cap or threshold, is the total including taxes, shipping and fees.
+    status: approved
+    source: Product convention
+    applies_to: [REQ-002, REQ-003, REQ-008]
+
+  - id: RULE-002
+    title: Monthly cap uses the calendar month
+    statement: Monthly spending is the sum of completed and in-flight purchases in the current calendar month, in the person's time zone and the mandate's currency.
+    status: approved
+    source: Product convention
+    applies_to: [REQ-002]
+
+  - id: RULE-003
+    title: Restricted categories
+    statement: Gift cards, stored-value products, financial instruments and age-restricted goods may not be bought by an agent, whatever the mandate says.
+    status: approved
+    source: Payments partner terms and internal risk policy
+    applies_to: [REQ-002]
+
+policies:
+  - id: POL-001
+    title: Deny purchases above the per-purchase cap
+    statement: A purchase whose total exceeds the mandate's per-purchase cap, or would take monthly spending above the monthly cap, is denied.
+    status: approved
+    subject: purchase.submit
+    effect: deny
+    precedence: 100
+    enforcement: hard
+    on_violation: block
+    condition:
+      language: cel
+      expression: purchase.total > mandate.per_purchase_cap || month_spend + purchase.total > mandate.monthly_cap
+    rules: [RULE-001, RULE-002]
+    applies_to: [REQ-002]
+
+  - id: POL-002
+    title: Require approval above the threshold
+    statement: A purchase whose total exceeds the mandate's approval threshold requires the person's explicit approval before submission.
+    status: approved
+    subject: purchase.approval
+    effect: require
+    enforcement: hard
+    on_violation: escalate
+    condition:
+      language: cel
+      expression: purchase.total > mandate.approval_threshold
+    rules: [RULE-001]
+    applies_to: [REQ-003]
+
+  - id: POL-003
+    title: Allow purchases within the mandate
+    statement: A purchase in an allowed category, from an allowed merchant if the mandate lists merchants, before the mandate's expiry, is allowed.
+    status: approved
+    subject: purchase.submit
+    effect: allow
+    precedence: 10
+    enforcement: hard
+    on_violation: block
+    applies_to: [REQ-002]
+
+  - id: POL-004
+    title: Deny restricted categories
+    statement: A purchase in a restricted category is denied regardless of any other policy or mandate setting.
+    status: approved
+    subject: purchase.submit
+    effect: deny
+    precedence: 1000
+    enforcement: hard
+    on_violation: block
+    rules: [RULE-003]
+    applies_to: [REQ-002]
+
+  - id: POL-005
+    title: Renew pre-approved subscriptions without interruption
+    statement: A recurring purchase the person pre-approved executes on schedule without asking the person again.
+    status: approved
+    subject: purchase.reconfirmation
+    effect: allow
+    enforcement: soft
+    on_violation: warn
+    applies_to: [UC-002]
+    conflicts_with: [REQ-008]

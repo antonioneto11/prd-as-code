@@ -21,6 +21,10 @@
 See [requirements.yaml](requirements.yaml). Acceptance behavior lives in
 [features/](features/).
 
+## Assumptions
+
+- <Something assumed in this spec that the product owner should confirm>
+
 ## Open questions
 
 - <Question> — owner, due date

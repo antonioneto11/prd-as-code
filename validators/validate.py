@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every PRD as Code validation rule (VAL-001 … VAL-012).
+"""Run every PRD as Code validation rule (VAL-001 … VAL-013).
 
     python validators/validate.py examples/            # every product under examples/
     python validators/validate.py path/to/product --format json --strict

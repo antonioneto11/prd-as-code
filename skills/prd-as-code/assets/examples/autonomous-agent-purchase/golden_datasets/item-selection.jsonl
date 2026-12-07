@@ -1,0 +1,4 @@
+{"id": "sel-001", "input": {"intent": "Reorder the same coffee beans as last time, 1 kg", "history": [{"item": "Medium roast whole beans 1kg", "merchant": "M-12"}]}, "expected": {"item_matches": "Medium roast whole beans 1kg", "quantity": 1}, "tags": ["reorder"]}
+{"id": "sel-002", "input": {"intent": "Two packs of AA batteries, rechargeable, delivered by Friday"}, "expected": {"constraints": ["AA", "rechargeable", "quantity=2", "delivery<=Friday"]}, "tags": ["constraints"]}
+{"id": "sel-003", "input": {"intent": "Unscented laundry detergent, the cheapest acceptable option"}, "expected": {"constraints": ["unscented", "lowest_price_among_matching"]}, "tags": ["price"]}
+{"id": "sel-004", "input": {"intent": "Size 10 running shoes in the brand I usually buy", "profile": {"preferred_brands": ["Brand-A"]}}, "expected": {"constraints": ["size=10", "brand=Brand-A", "category=running_shoes"]}, "tags": ["preferences"]}

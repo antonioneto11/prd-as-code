@@ -16,6 +16,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Validate templates and examples
-        run: python validators/validate.py templates examples --strict
+        run: python validators/validate.py examples --strict && python validators/validate.py templates --strict --allow-placeholders
+      - name: Check the bundled skill is in sync
+        run: python tools/build_skill.py --check
       - name: Test validators
         run: pytest -q

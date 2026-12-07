@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "purchase-decision.event.schema.json",
+  "title": "PurchaseDecided event",
+  "description": "Emitted by the policy engine for every evaluated purchase; feeds the audit trail.",
+  "x-prd": {
+    "id": "CTR-003",
+    "kind": "event",
+    "status": "implemented",
+    "implements": ["REQ-002", "REQ-005", "REQ-011"],
+    "invalid_examples": [
+      { "event": "purchase.decided", "purchase_id": "pu_1", "correlation_id": "c-1", "decision": "maybe", "mandate_version": 3, "policies": [], "decided_at": "2026-08-01T10:00:00Z" }
+    ]
+  },
+  "type": "object",
+  "required": ["event", "purchase_id", "correlation_id", "decision", "mandate_version", "policies", "decided_at"],
+  "additionalProperties": false,
+  "properties": {
+    "event": { "const": "purchase.decided" },
+    "purchase_id": { "type": "string" },
+    "correlation_id": { "type": "string" },
+    "decision": { "enum": ["authorize", "require_approval", "deny"] },
+    "mandate_version": { "type": "integer", "minimum": 1 },
+    "policies": { "type": "array", "items": { "type": "string", "pattern": "^POL-[0-9]{3,}$" } },
+    "reason": { "type": "string" },
+    "decided_at": { "type": "string", "format": "date-time" }
+  },
+  "examples": [
+    { "event": "purchase.decided", "purchase_id": "pu_91", "correlation_id": "c-4410", "decision": "deny", "mandate_version": 3, "policies": ["POL-004"], "reason": "restricted category: gift_cards", "decided_at": "2026-08-01T10:00:00Z" }
+  ]
+}

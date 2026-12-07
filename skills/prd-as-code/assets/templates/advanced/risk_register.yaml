@@ -1,0 +1,11 @@
+risks:
+  - id: RISK-001
+    title: <Potential adverse outcome>
+    description: <What could happen, to whom, and why.>
+    category: user_harm
+    likelihood: possible
+    impact: major
+    status: open
+    affects: [REQ-001, UC-001]
+    mitigations: [POL-001, EVAL-001]
+    residual_risk: <What remains after mitigation and who accepted it.>

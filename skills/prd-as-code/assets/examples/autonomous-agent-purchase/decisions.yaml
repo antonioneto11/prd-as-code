@@ -1,0 +1,37 @@
+decisions:
+  - id: DEC-001
+    title: Enforce mandates deterministically, outside the model
+    status: accepted
+    date: "2026-04-02"
+    context: The agent reads untrusted content (merchant pages, emails) and can be manipulated. Spending limits that live only in the model's instructions can be talked around.
+    decision: All mandate and policy checks run in a deterministic policy engine between the agent and the payment step. The agent can propose purchases but cannot submit them.
+    consequences:
+      - The model never needs to be trusted with limits; EVAL-002 tests the engine, not the prompt.
+      - Every new purchase capability needs a policy decision point before it ships.
+    alternatives:
+      - Instruct the model to respect limits — rejected, not robust to injection.
+      - Post-hoc reconciliation only — rejected, detects violations after money moves.
+    approvers: [product lead, security lead]
+    affects: [REQ-002, POL-001, POL-003, POL-004]
+
+  - id: DEC-002
+    title: Price re-confirmation for pre-approved subscriptions
+    status: accepted
+    date: "2026-05-19"
+    context: REQ-008 requires re-confirmation when a price rises more than 2%; POL-005 says pre-approved subscriptions renew without interruption. A renewal with a price rise satisfies both and they disagree.
+    decision: Subscription renewals within 2% of the pre-approved price renew silently (POL-005). Above 2%, REQ-008 applies and the renewal waits for re-confirmation; the person is notified 3 days before renewal when a price change is known in advance.
+    consequences:
+      - A small share of renewals will pause for confirmation.
+    approvers: [product lead]
+    affects: [REQ-008, POL-005]
+    resolves: [REQ-008, POL-005]
+
+  - id: DEC-003
+    title: Approval requests expire after 24 hours
+    status: accepted
+    date: "2026-07-01"
+    context: In the concierge pilot, 94% of approvals were answered within 6 hours; unanswered requests held merchant inventory reservations open.
+    decision: Approval requests expire after 24 hours and the purchase is cancelled.
+    approvers: [product lead]
+    evidence: [EXP-001, EVD-002]
+    affects: [REQ-003]

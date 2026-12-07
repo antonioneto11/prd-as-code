@@ -197,6 +197,9 @@
         },
         "human_approval": {
           "$ref": "#/$defs/enforcement"
+        },
+        "placeholders": {
+          "$ref": "#/$defs/enforcement"
         }
       }
     }

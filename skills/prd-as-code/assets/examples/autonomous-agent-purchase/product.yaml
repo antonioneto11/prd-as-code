@@ -1,0 +1,95 @@
+# Example — advanced profile.
+# An agentic system that spends money on a person's behalf: every layer of the
+# framework is used, including state machines, evaluations, risks and decisions.
+spec_version: "0.1.0"
+
+product:
+  id: PROD-001
+  name: Delegated agent purchasing
+  version: "0.3.0"
+  status: in_development
+  owner: agent-commerce-team
+  description: An AI purchasing agent buys routine items for a person, strictly within a spending mandate that person controls.
+
+profile: advanced
+
+intent:
+  problems:
+    - id: PROB-001
+      title: People cannot bound what an agent spends on their behalf
+      statement: People who would delegate routine purchases to an AI agent do not, because they have no reliable way to limit what, where and how much it buys.
+      personas: [PER-001]
+      severity: high
+      evidence: [EVD-001]
+    - id: PROB-002
+      title: Merchants cannot tell authorized agent purchases from fraud
+      statement: Merchants decline or flag agent-initiated orders because nothing proves that a person authorized the agent to buy.
+      personas: [PER-003]
+      severity: medium
+      evidence: [EVD-003]
+  objectives:
+    - id: OBJ-001
+      title: People delegate routine purchases with confidence
+      addresses: [PROB-001]
+      horizon: pilot, next two quarters
+    - id: OBJ-002
+      title: No purchase is ever executed outside the person's mandate
+      addresses: [PROB-001]
+    - id: OBJ-003
+      title: Merchants accept agent purchases as readily as human ones
+      addresses: [PROB-002]
+  personas:
+    - id: PER-001
+      title: Delegating person
+      kind: human
+      goals:
+        - Stop spending time on repetitive purchases
+        - Never be surprised by what was bought or what it cost
+      frustrations:
+        - All-or-nothing access to a payment card
+    - id: PER-002
+      title: Purchasing agent
+      kind: agent
+      description: The AI agent that searches, selects and checks out on the person's behalf.
+      goals:
+        - Complete the person's intent at the best acceptable price
+    - id: PER-003
+      title: Merchant
+      kind: organization
+      goals:
+        - Accept legitimate orders and avoid chargebacks
+    - id: PER-004
+      title: Risk operations reviewer
+      kind: human
+      goals:
+        - Investigate anomalous agent behavior quickly
+
+artifacts:
+  context: prd.md
+  hypotheses: hypotheses.yaml
+  requirements: requirements.yaml
+  use_cases: use_cases.yaml
+  policies: policies.yaml
+  behaviors: features/
+  contracts: schemas/
+  metrics: metrics.yaml
+  experiments: experiments.yaml
+  state_machines: state_machines.yaml
+  evaluations: evaluations/
+  golden_datasets: golden_datasets/
+  risks: risk_register.yaml
+  decisions: decisions.yaml
+  traceability: traceability.yaml
+  openapi: openapi.yaml
+
+validation:
+  schema_validation: required
+  reference_integrity: required
+  behavioral_coverage: required
+  hypothesis_criteria: required
+  contract_examples: required
+  conflict_detection: required
+  state_machines: required
+  traceability: required
+  intent_traceability: required
+  human_approval: required

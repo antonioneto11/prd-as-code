@@ -1,0 +1,41 @@
+risks:
+  - id: RISK-001
+    title: Prompt injection drives the agent to overspend
+    description: Text on a merchant page instructs the agent to buy more or different items than the person intended.
+    category: model_behavior
+    likelihood: likely
+    impact: major
+    status: mitigating
+    affects: [REQ-002, UC-002]
+    mitigations: [POL-001, POL-004, EVAL-002]
+    residual_risk: The agent may still propose unwanted purchases within the mandate; the person sees them in receipts and the audit trail.
+
+  - id: RISK-002
+    title: Duplicate charges on retries
+    description: Network failures during checkout cause the agent to resubmit and the person is charged twice.
+    category: financial
+    likelihood: possible
+    impact: moderate
+    status: mitigated
+    affects: [UC-002]
+    mitigations: [REQ-004, SC-009]
+
+  - id: RISK-003
+    title: Person is surprised by what was bought
+    description: The purchase is within the mandate but does not match what the person meant.
+    category: user_harm
+    likelihood: possible
+    impact: minor
+    status: mitigating
+    affects: [REQ-012, OBJ-001]
+    mitigations: [EVAL-001, REQ-003, REQ-005]
+
+  - id: RISK-004
+    title: Merchants flag agent orders as fraud
+    description: Merchant risk systems decline proof-bearing orders, making the product unusable at major merchants.
+    category: operational
+    likelihood: possible
+    impact: major
+    status: open
+    affects: [OBJ-003, REQ-007]
+    mitigations: [EXP-002]

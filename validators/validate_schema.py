@@ -8,6 +8,7 @@ and data-contract examples (VAL-006).
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from spec import (FRAMEWORK_SCHEMAS, PROFILE_ARTIFACTS, SUPPORTED_SPEC_VERSION,
 
 
 @lru_cache(maxsize=1)
-def _registry() -> Registry:
+def _registry() -> Registry:  # framework schemas
     resources = []
     for path in FRAMEWORK_SCHEMAS.glob("*.schema.json"):
         schema = json.loads(path.read_text(encoding="utf-8"))
@@ -101,11 +102,69 @@ def check(spec: Spec) -> list[Finding]:
         findings.append(Finding("VAL-009", "error", "product.yaml",
                                 f"profile '{spec.profile}' requires artifact '{missing}'"))
 
+    # VAL-013 — unfilled template placeholders
+    findings += _placeholders(spec)
+
     # VAL-008 / VAL-006 — data contracts
     annotation_validator = framework_validator("contract-annotation.schema.json")
     registry = _contract_registry(spec)
     for contract in spec.contracts:
         findings += _check_contract(contract, annotation_validator, registry)
+    return findings
+
+
+PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^<>\n]*[A-Za-z0-9.)]>")
+_HTML_TAG_RE = re.compile(r"^/?(a|b|i|u|em|strong|br|hr|p|div|span|code|pre|kbd|sub|sup|img|details|summary|table|thead|tbody|tr|td|th|ul|ol|li|h[1-6])(\s[^>]*)?/?$")
+
+
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+
+
+def _placeholders(spec: Spec) -> list[Finding]:
+    """Text still carrying a template placeholder, e.g. 'The system shall <observable capability>.'"""
+    hits: dict[tuple[str, str | None], list[str]] = {}
+
+    def record(file: str, entity: str | None, text: str, ignore: set[str] = frozenset()) -> None:
+        for match in PLACEHOLDER_RE.findall(text):
+            inner = match[1:-1]
+            if inner in ignore or "://" in inner or _HTML_TAG_RE.match(inner):
+                continue
+            hits.setdefault((file, entity), []).append(match)
+
+    for value in _strings({k: v for k, v in spec.manifest.items() if k != "intent"}):
+        record("product.yaml", None, value)
+    for entity in spec.entities.values():
+        if entity.prefix not in {"SC", "PROD"}:
+            record(entity.file, entity.id, " ".join(_strings(entity.data)))
+    for contract in spec.contracts:
+        if isinstance(contract.schema, dict):
+            entity = (contract.annotation or {}).get("id")
+            record(contract.file, entity, " ".join(str(contract.schema.get(k, "")) for k in ("title", "description")))
+    context = spec.artifacts.get("context")
+    if isinstance(context, str) and (spec.root / context).is_file():
+        record(context, None, (spec.root / context).read_text(encoding="utf-8"))
+    for file in sorted({s.file for s in spec.scenarios}):
+        text = (spec.root / file).read_text(encoding="utf-8")
+        parameters: set[str] = set()
+        lines = text.splitlines()
+        for index, line in enumerate(lines):
+            if re.match(r"\s*(Examples|Scenarios):", line):
+                header = next((l for l in lines[index + 1:] if l.strip()), "")
+                parameters |= {cell.strip() for cell in header.strip().strip("|").split("|")}
+        record(file, None, text, parameters)
+
+    findings = []
+    for (file, entity), found in hits.items():
+        shown = ", ".join(dict.fromkeys(found[:3])) + (" …" if len(set(found)) > 3 else "")
+        findings.append(Finding("VAL-013", "error", file, f"unfilled template placeholder: {shown}", entity))
     return findings
 
 

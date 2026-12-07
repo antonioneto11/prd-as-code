@@ -1,0 +1,95 @@
+use_cases:
+  - id: UC-001
+    title: Shopper builds a cart
+    status: approved
+    actors: [PER-001, PER-002]
+    objectives: [OBJ-001, OBJ-002]
+    trigger: The shopper selects "Add to cart" on a product page.
+    preconditions:
+      - The SKU is published and purchasable in the shopper's market.
+    main_flow:
+      - The shopper adds a SKU with a quantity.
+      - The system checks the purchase limit and available stock.
+      - The system adds the line (or increases an existing line) and returns the recalculated cart.
+      - The shopper changes quantities or removes lines from the cart page.
+      - The system validates each change and returns the recalculated cart.
+    alternate_flows:
+      - name: Over the purchase limit
+        condition: The requested quantity exceeds the SKU's purchase limit.
+        steps:
+          - The system rejects the change, keeps the previous quantity and states the limit.
+      - name: Not enough stock
+        condition: The requested quantity exceeds available stock.
+        steps:
+          - The system rejects the change and states how many are available.
+      - name: Cart expired
+        condition: The shopper's previous cart has expired.
+        steps:
+          - The system starts a new cart for the add; the expired cart is not reopened.
+    postconditions:
+      - The cart reflects every accepted change, with totals from current prices.
+
+  - id: UC-002
+    title: Shopper reviews the cart before checkout
+    status: approved
+    actors: [PER-001, PER-002]
+    objectives: [OBJ-001]
+    trigger: The shopper opens the cart page or the cart drawer.
+    preconditions:
+      - The shopper has an active cart with at least one line.
+    main_flow:
+      - The system recalculates prices and promotions and checks stock for every line.
+      - The system shows the cart with any changed lines flagged and explained.
+      - The shopper acknowledges the flagged changes.
+      - The shopper starts checkout with a cart that matches what will be charged.
+    alternate_flows:
+      - name: Unacknowledged changes
+        condition: The shopper tries to start checkout while lines are still flagged.
+        steps:
+          - The system keeps the shopper on the cart and highlights the lines to review.
+      - name: Everything out of stock
+        condition: Every line is out of stock.
+        steps:
+          - The system shows a zero total and disables checkout.
+    postconditions:
+      - Checkout starts only from a cart with no unacknowledged changes.
+
+  - id: UC-003
+    title: Guest signs in with items in the cart
+    status: approved
+    actors: [PER-001, PER-002]
+    objectives: [OBJ-002]
+    trigger: A guest with a non-empty cart signs in or creates an account.
+    preconditions:
+      - The guest cart is active and not expired.
+    main_flow:
+      - The shopper signs in.
+      - The system merges the guest cart into the account cart.
+      - The system shows the combined cart with a notice listing combined or capped lines.
+      - The system closes the guest cart as merged.
+    alternate_flows:
+      - name: No account cart
+        condition: The account has no active cart.
+        steps:
+          - The guest cart's lines become the account cart unchanged.
+      - name: Repeated sign-in
+        condition: The same guest cart is presented again (second tab, retried request).
+        steps:
+          - The system detects the guest cart is already merged and changes nothing.
+    postconditions:
+      - Exactly one active cart exists for the account, containing every guest item that could be kept.
+
+  - id: UC-004
+    title: Merchandising sets a purchase limit for a SKU
+    status: proposed
+    actors: [PER-003]
+    objectives: [OBJ-001]
+    trigger: A limited-release launch or a demand spike on a SKU.
+    preconditions:
+      - The manager has catalog permissions for the SKU.
+    main_flow:
+      - The manager sets a purchase limit between 1 and 10 for the SKU.
+      - The system applies the limit to all new adds and updates immediately.
+      - On their next cart view, carts already above the new limit are reduced to it and the line is flagged.
+    postconditions:
+      - No cart can proceed to checkout with more than the current limit of the SKU.

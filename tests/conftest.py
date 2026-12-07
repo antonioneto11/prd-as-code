@@ -13,6 +13,8 @@ def product(tmp_path):
     """Copy a template or example into a temp dir and return a helper to mutate and validate it."""
 
     class Product:
+        allow_placeholders = True  # most tests mutate unfilled templates
+
         def __init__(self, source: str):
             self.root = tmp_path / Path(source).name
             shutil.copytree(ROOT / source, self.root)
@@ -35,7 +37,7 @@ def product(tmp_path):
         def findings(self):
             from cli import run
             from validate import CHECKS
-            return next(iter(run([str(self.root)], CHECKS).values()))
+            return next(iter(run([str(self.root)], CHECKS, allow_placeholders=self.allow_placeholders).values()))
 
         def errors(self, rule: str | None = None):
             return [f for f in self.findings() if f.severity == "error" and (rule is None or f.rule == rule)]

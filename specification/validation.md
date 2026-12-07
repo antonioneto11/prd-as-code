@@ -10,13 +10,14 @@ Every rule has a stable ID. A finding is an **error** (blocks CI) or a
 | VAL-002 | `reference_integrity` | required | Every referenced entity must exist; artifact paths and evaluation datasets must exist. Referencing an inactive entity is a warning, and so is an ID mentioned in prose (`prd.md`, Gherkin step text, statements) that is not defined. |
 | VAL-003 | `behavioral_coverage` | required | Every active behavioral requirement (functional by default, unless `behavioral: false` or `priority: wont`) must be referenced by at least one scenario. `draft` requirements only warn. |
 | VAL-004 | `behavioral_coverage` | required | Every scenario must have one `@SC` ID and reference at least one requirement, directly or through Feature/Rule tags. |
-| VAL-005 | `hypothesis_criteria` | required | Hypotheses must define validation and falsification criteria, and the two must differ. A `validated` or `invalidated` hypothesis must cite evidence or a completed experiment. |
+| VAL-005 | `hypothesis_criteria` | required | Hypotheses must define validation and falsification criteria, and the two must differ. A `validated` or `invalidated` hypothesis must cite evidence or a completed experiment. Criteria beginning with `TBD` are a warning while the hypothesis is `untested`, and an error after. |
 | VAL-006 | `contract_examples` | required | Each contract's `examples` must validate against its schema, and its `x-prd.invalid_examples` must not. A contract with no examples warns. |
 | VAL-007 | `conflict_detection` | required | Unresolved normative conflicts block approval. Conflicts are declared (`conflicts_with`) or detected (opposite-effect policies on the same `subject` without differing `precedence`). An accepted decision listing both IDs in `resolves` resolves a conflict. |
 | VAL-008 | `schema_validation` | required | The manifest and every artifact must conform to the framework schemas. Contracts must be valid JSON Schema with a valid `x-prd` annotation. Golden dataset rows need `id`, `input` and `expected`. |
 | VAL-009 | `schema_validation` | required | Every artifact required by the declared profile must be declared. |
 | VAL-010 | `traceability` | required | If a `traceability` artifact is declared, it must equal the generated matrix. Regenerate it with `validate_traceability.py --write`. |
 | VAL-011 | `state_machines` | required | State machines must be well-formed: declared states, reachable from the initial state, no dead-end non-terminal states, no unguarded non-deterministic transitions. |
+| VAL-013 | `placeholders` | required | Template placeholders such as `<Short capability name>` must be replaced. `--allow-placeholders` skips this rule when checking the templates themselves. |
 | VAL-012 | `intent_traceability` | recommended | When intent entities exist, every active requirement should trace to an objective, problem, hypothesis or use case. Every objective should be measured by a metric. |
 
 ## What the validators do not check

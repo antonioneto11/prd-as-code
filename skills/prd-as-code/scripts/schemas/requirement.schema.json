@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:requirement",
+  "title": "Requirements (requirements.yaml)",
+  "description": "Capabilities and qualities the product must provide. Functional requirements are behavioral by default and must be covered by at least one Gherkin scenario.",
+  "type": "object",
+  "required": ["requirements"],
+  "additionalProperties": false,
+  "properties": {
+    "requirements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirement" } }
+  },
+  "$defs": {
+    "requirement": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["statement", "type", "priority", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" },
+        "statement": { "type": "string", "minLength": 10, "description": "Normative statement, e.g. 'The system shall …'." },
+        "type": { "enum": ["functional", "non_functional"] },
+        "category": { "enum": ["performance", "reliability", "availability", "security", "privacy", "accessibility", "usability", "compliance", "observability", "scalability", "maintainability", "cost", "other"] },
+        "priority": { "enum": ["must", "should", "could", "wont"] },
+        "status": { "$ref": "urn:prd-as-code:schema:common#/$defs/lifecycleStatus" },
+        "behavioral": { "type": "boolean", "description": "Whether the requirement describes observable behavior that needs an acceptance scenario. Defaults to true for functional, false for non_functional." },
+        "fit_criterion": { "type": "string", "description": "Measurable threshold, mainly for non-functional requirements." },
+        "rationale": { "type": "string" },
+        "problems": { "type": "array", "items": { "type": "string", "pattern": "^PROB-[0-9]{3,}$" }, "uniqueItems": true },
+        "objectives": { "type": "array", "items": { "type": "string", "pattern": "^OBJ-[0-9]{3,}$" }, "uniqueItems": true },
+        "hypotheses": { "type": "array", "items": { "type": "string", "pattern": "^HYP-[0-9]{3,}$" }, "uniqueItems": true },
+        "use_cases": { "type": "array", "items": { "type": "string", "pattern": "^UC-[0-9]{3,}$" }, "uniqueItems": true },
+        "depends_on": { "type": "array", "items": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" }, "uniqueItems": true },
+        "conflicts_with": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|RULE|POL)-[0-9]{3,}$" }, "uniqueItems": true }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

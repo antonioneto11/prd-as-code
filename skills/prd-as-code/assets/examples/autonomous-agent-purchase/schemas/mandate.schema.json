@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mandate.schema.json",
+  "title": "Spending mandate",
+  "x-prd": {
+    "id": "CTR-001",
+    "kind": "entity",
+    "status": "implemented",
+    "implements": ["REQ-001", "REQ-006", "RULE-002"],
+    "invalid_examples": [
+      { "mandate_id": "md_1", "status": "active", "currency": "usd", "per_purchase_cap": 100, "monthly_cap": 400, "approval_threshold": 50, "allowed_categories": ["groceries"], "expires_at": "2027-06-30T00:00:00Z", "version": 1 },
+      { "mandate_id": "md_1", "status": "active", "currency": "USD", "per_purchase_cap": -5, "monthly_cap": 400, "approval_threshold": 50, "allowed_categories": ["groceries"], "expires_at": "2027-06-30T00:00:00Z", "version": 1 },
+      { "mandate_id": "md_1", "status": "active", "currency": "USD", "per_purchase_cap": 100, "monthly_cap": 400, "approval_threshold": 50, "allowed_categories": [], "expires_at": "2027-06-30T00:00:00Z", "version": 1 }
+    ]
+  },
+  "type": "object",
+  "required": ["mandate_id", "status", "currency", "per_purchase_cap", "monthly_cap", "approval_threshold", "allowed_categories", "expires_at", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "mandate_id": { "type": "string", "pattern": "^md_[A-Za-z0-9]+$" },
+    "status": { "enum": ["draft", "active", "paused", "revoked", "expired"] },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "per_purchase_cap": { "type": "number", "exclusiveMinimum": 0 },
+    "monthly_cap": { "type": "number", "exclusiveMinimum": 0 },
+    "approval_threshold": { "type": "number", "minimum": 0 },
+    "allowed_categories": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+    "allowed_merchants": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 }
+  },
+  "examples": [
+    { "mandate_id": "md_8Hq2", "status": "active", "currency": "USD", "per_purchase_cap": 100, "monthly_cap": 400, "approval_threshold": 50, "allowed_categories": ["groceries", "household"], "expires_at": "2027-06-30T00:00:00Z", "version": 3 }
+  ]
+}

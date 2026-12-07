@@ -1,0 +1,55 @@
+state_machines:
+  - id: SM-001
+    title: Purchase lifecycle
+    entity: purchase
+    initial: proposed
+    states:
+      - name: proposed
+        description: The agent has proposed a purchase; nothing has been submitted.
+      - name: pending_approval
+      - name: authorized
+      - name: submitted
+      - name: completed
+        terminal: true
+      - name: rejected
+        terminal: true
+      - name: expired
+        terminal: true
+      - name: cancelled
+        terminal: true
+      - name: failed
+        terminal: true
+    transitions:
+      - { from: proposed, to: authorized, event: evaluate, guard: within mandate and total <= approval threshold, requirements: [REQ-002], policies: [POL-003] }
+      - { from: proposed, to: pending_approval, event: evaluate, guard: within mandate and total > approval threshold, requirements: [REQ-003], policies: [POL-002] }
+      - { from: proposed, to: rejected, event: evaluate, guard: outside mandate or restricted, requirements: [REQ-002], policies: [POL-001, POL-004] }
+      - { from: pending_approval, to: authorized, event: approve, requirements: [REQ-003] }
+      - { from: pending_approval, to: rejected, event: decline, requirements: [REQ-003] }
+      - { from: pending_approval, to: expired, event: approval_timeout, requirements: [REQ-003] }
+      - { from: pending_approval, to: cancelled, event: mandate_revoked, requirements: [REQ-006] }
+      - { from: authorized, to: cancelled, event: mandate_revoked, requirements: [REQ-006] }
+      - { from: authorized, to: pending_approval, event: price_increased, guard: final total > authorized total * 1.02, requirements: [REQ-008] }
+      - { from: authorized, to: submitted, event: submit, requirements: [REQ-004, REQ-007] }
+      - { from: submitted, to: completed, event: merchant_accepted, requirements: [REQ-005] }
+      - { from: submitted, to: failed, event: merchant_declined }
+
+  - id: SM-002
+    title: Mandate lifecycle
+    entity: mandate
+    initial: draft
+    states:
+      - name: draft
+      - name: active
+      - name: paused
+      - name: revoked
+        terminal: true
+      - name: expired
+        terminal: true
+    transitions:
+      - { from: draft, to: active, event: confirm, requirements: [REQ-001] }
+      - { from: active, to: paused, event: pause }
+      - { from: paused, to: active, event: resume }
+      - { from: active, to: revoked, event: revoke, requirements: [REQ-006] }
+      - { from: paused, to: revoked, event: revoke, requirements: [REQ-006] }
+      - { from: active, to: expired, event: expiry_reached }
+      - { from: paused, to: expired, event: expiry_reached }

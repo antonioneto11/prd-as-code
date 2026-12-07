@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:hypothesis",
+  "title": "Hypotheses and evidence (hypotheses.yaml)",
+  "description": "Falsifiable beliefs about users, problems or value, and the observations that support or refute them. Hypotheses are deliberately separate from requirements.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "hypotheses": { "type": "array", "items": { "$ref": "#/$defs/hypothesis" } },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }
+  },
+  "$defs": {
+    "hypothesis": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["statement", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^HYP-[0-9]{3,}$" },
+        "statement": { "type": "string", "minLength": 10, "description": "We believe that <change> for <persona> will result in <outcome>." },
+        "status": { "enum": ["untested", "testing", "validated", "invalidated", "inconclusive"] },
+        "confidence": { "$ref": "urn:prd-as-code:schema:common#/$defs/level" },
+        "assumptions": { "$ref": "urn:prd-as-code:schema:common#/$defs/textList" },
+        "problems": { "type": "array", "items": { "type": "string", "pattern": "^PROB-[0-9]{3,}$" }, "uniqueItems": true },
+        "objectives": { "type": "array", "items": { "type": "string", "pattern": "^OBJ-[0-9]{3,}$" }, "uniqueItems": true },
+        "personas": { "type": "array", "items": { "type": "string", "pattern": "^PER-[0-9]{3,}$" }, "uniqueItems": true },
+        "evidence": { "type": "array", "items": { "type": "string", "pattern": "^EVD-[0-9]{3,}$" }, "uniqueItems": true },
+        "metrics": { "type": "array", "items": { "type": "string", "pattern": "^MET-[0-9]{3,}$" }, "uniqueItems": true },
+        "validation_criteria": { "type": "string", "description": "Observable result that would confirm the hypothesis." },
+        "falsification_criteria": { "type": "string", "description": "Observable result that would refute the hypothesis." }
+      },
+      "unevaluatedProperties": false
+    },
+    "evidence": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["type", "summary"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^EVD-[0-9]{3,}$" },
+        "type": { "enum": ["interview", "survey", "analytics", "experiment", "usability_test", "support_tickets", "market_research", "literature", "incident", "stakeholder_report", "other"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "source": { "type": "string" },
+        "collected_on": { "$ref": "urn:prd-as-code:schema:common#/$defs/date" },
+        "sample_size": { "type": "integer", "minimum": 0 },
+        "strength": { "enum": ["anecdotal", "weak", "moderate", "strong"] },
+        "supports": { "type": "array", "items": { "type": "string", "pattern": "^HYP-[0-9]{3,}$" }, "uniqueItems": true },
+        "refutes": { "type": "array", "items": { "type": "string", "pattern": "^HYP-[0-9]{3,}$" }, "uniqueItems": true }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

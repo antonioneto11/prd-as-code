@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info:
+  title: <Product API>
+  version: 0.1.0
+paths:
+  /entities:
+    post:
+      operationId: createEntity
+      summary: <Create an entity>
+      x-prd-requirements: [REQ-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/example-entity.schema.json"
+      responses:
+        "201":
+          description: Created

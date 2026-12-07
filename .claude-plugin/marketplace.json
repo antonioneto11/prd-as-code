@@ -1,0 +1,16 @@
+{
+  "name": "prd-as-code",
+  "owner": {
+    "name": "antonioneto11"
+  },
+  "metadata": {
+    "description": "PRD as Code: a skill that helps product managers build structured, validated product specifications."
+  },
+  "plugins": [
+    {
+      "name": "prd-as-code",
+      "source": "./",
+      "description": "Build, change and review product requirements as structured, validated files (PRD as Code)."
+    }
+  ]
+}

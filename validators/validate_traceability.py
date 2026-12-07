@@ -125,11 +125,17 @@ def _hypotheses(spec: Spec, incoming) -> list[Finding]:
         data = hyp.data
         validation = str(data.get("validation_criteria") or "").strip()
         falsification = str(data.get("falsification_criteria") or "").strip()
+        pending = [name for name, text in (("validation_criteria", validation), ("falsification_criteria", falsification))
+                   if text.upper().startswith("TBD")]
         if not validation:
             findings.append(Finding("VAL-005", "error", hyp.file, "hypothesis has no validation_criteria", hyp.id))
         if not falsification:
             findings.append(Finding("VAL-005", "error", hyp.file, "hypothesis has no falsification_criteria", hyp.id))
-        if validation and validation == falsification:
+        if pending:
+            severity = "warning" if data.get("status") == "untested" else "error"
+            findings.append(Finding("VAL-005", severity, hyp.file,
+                                    f"{' and '.join(pending)} not yet defined (TBD); agree thresholds before testing", hyp.id))
+        elif validation and validation == falsification:
             findings.append(Finding("VAL-005", "error", hyp.file, "validation and falsification criteria are identical", hyp.id))
         if data.get("status") in {"validated", "invalidated"}:
             cited = bool(data.get("evidence"))

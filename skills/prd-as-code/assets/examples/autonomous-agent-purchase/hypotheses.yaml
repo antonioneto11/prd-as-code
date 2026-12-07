@@ -1,0 +1,70 @@
+hypotheses:
+  - id: HYP-001
+    title: Control drives delegation
+    statement: We believe that letting people set per-purchase and monthly caps, with approval above a threshold, will lead them to delegate routine purchases to an agent.
+    status: testing
+    confidence: medium
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    personas: [PER-001]
+    evidence: [EVD-001]
+    metrics: [MET-003]
+    assumptions:
+      - People have recurring purchases they consider low-stakes.
+      - Caps are understandable without financial expertise.
+    validation_criteria: At least 40% of pilot users who see the mandate setup create one, and at least 60% of those still have an active mandate after 30 days.
+    falsification_criteria: Fewer than 20% of pilot users create a mandate, or fewer than 30% of mandates remain active after 30 days.
+
+  - id: HYP-002
+    title: Escalations stay rare
+    statement: We believe that with sensible default thresholds, people will receive at most one approval request per week, so delegation remains worthwhile.
+    status: validated
+    confidence: high
+    objectives: [OBJ-001]
+    personas: [PER-001]
+    evidence: [EVD-002]
+    metrics: [MET-004]
+    validation_criteria: Median approval requests per active user per week is 1 or fewer over a 4-week pilot.
+    falsification_criteria: Median approval requests per active user per week exceeds 3, or more than 25% of users disable delegation citing interruptions.
+
+  - id: HYP-003
+    title: Mandate proofs earn merchant trust
+    statement: We believe that attaching a verifiable mandate proof to agent orders will bring merchant authorization rates to within 5% of human-initiated orders.
+    status: testing
+    confidence: low
+    problems: [PROB-002]
+    objectives: [OBJ-003]
+    personas: [PER-003]
+    evidence: [EVD-003]
+    metrics: [MET-005]
+    validation_criteria: Authorization rate for agent orders with a mandate proof is at least 95% of the human baseline at participating merchants.
+    falsification_criteria: Authorization rate for agent orders with a mandate proof is below 85% of the human baseline, or no better than agent orders without a proof.
+
+evidence:
+  - id: EVD-001
+    title: Delegation interviews
+    type: interview
+    summary: 14 of 18 participants already used an assistant to research purchases; 3 had let one check out. All 18 named spending limits as a precondition for delegating.
+    collected_on: "2026-03-14"
+    sample_size: 18
+    strength: moderate
+    supports: [HYP-001]
+
+  - id: EVD-002
+    title: Concierge pilot results
+    type: experiment
+    summary: Over 4 weeks, 41 pilot users with a default approval threshold of 50 received a median of 0.6 approval requests per week; 2 users disabled delegation.
+    source: EXP-001
+    collected_on: "2026-06-30"
+    sample_size: 41
+    strength: strong
+    supports: [HYP-002]
+
+  - id: EVD-003
+    title: Merchant risk-team survey
+    type: survey
+    summary: 9 of 12 merchant risk teams currently decline or manually review orders they identify as automated; 10 of 12 said a verifiable proof of human authorization would change that policy.
+    collected_on: "2026-05-02"
+    sample_size: 12
+    strength: weak
+    supports: [HYP-003]

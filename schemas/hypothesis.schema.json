@@ -34,7 +34,7 @@
       "required": ["type", "summary"],
       "properties": {
         "id": { "type": "string", "pattern": "^EVD-[0-9]{3,}$" },
-        "type": { "enum": ["interview", "survey", "analytics", "experiment", "usability_test", "support_tickets", "market_research", "literature", "incident", "other"] },
+        "type": { "enum": ["interview", "survey", "analytics", "experiment", "usability_test", "support_tickets", "market_research", "literature", "incident", "stakeholder_report", "other"] },
         "summary": { "type": "string", "minLength": 1 },
         "source": { "type": "string" },
         "collected_on": { "$ref": "urn:prd-as-code:schema:common#/$defs/date" },

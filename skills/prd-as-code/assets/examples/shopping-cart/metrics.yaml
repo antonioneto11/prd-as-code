@@ -1,0 +1,66 @@
+metrics:
+  - id: MET-001
+    title: Checkout surprise rate
+    kind: primary
+    definition: >-
+      Checkout starts in which the payment page shows a different price, a
+      reduced quantity, an out-of-stock line or a limit rejection compared with
+      the cart the shopper last viewed, divided by all checkout starts. Excludes
+      internal and test accounts.
+    unit: percent
+    direction: decrease
+    baseline: 6.8
+    target: 2.0
+    window: rolling 28 days
+    data_source: Checkout funnel model in the analytics warehouse (cart_viewed and checkout_payment_rendered events joined on cart_id and cart_version)
+    status: approved
+    measures: [OBJ-001, HYP-001, HYP-003]
+
+  - id: MET-002
+    title: Sign-in cart carry-over rate
+    kind: primary
+    definition: >-
+      Sign-ins by a shopper holding a non-empty guest cart, where every guest
+      SKU that was in stock and within limit is present in the account cart
+      afterwards, divided by all sign-ins with a non-empty guest cart.
+    unit: percent
+    direction: increase
+    baseline: 66
+    target: 95
+    window: rolling 28 days
+    data_source: cart.updated events with change "carts_merged", joined to authentication events
+    status: approved
+    measures: [OBJ-002, HYP-002, REQ-006]
+
+  - id: MET-003
+    title: Cart-to-order conversion
+    kind: secondary
+    definition: >-
+      Sessions that place an order divided by sessions in which the cart held at
+      least one line at any point. Reported overall and for sessions with a
+      mid-session sign-in.
+    unit: percent
+    direction: increase
+    baseline: 31
+    target: 33
+    window: rolling 28 days
+    data_source: Session and order tables in the analytics warehouse
+    status: approved
+    measures: [OBJ-001, OBJ-002, HYP-001, HYP-002]
+
+  - id: MET-004
+    title: Add-to-cart success rate
+    kind: guardrail
+    definition: >-
+      Add-to-cart and quantity-increase requests that succeed, divided by all
+      such requests. Rejections for purchase limits, stock, errors and timeouts
+      all count as failures, so the guardrail catches both technical regressions
+      from revalidation and limit enforcement that blocks too many shoppers.
+    unit: percent
+    direction: maintain
+    baseline: 99.7
+    target: ">= 99.5"
+    window: daily, alert after 3 consecutive days below target
+    data_source: Cart service request logs
+    status: approved
+    measures: [HYP-003, REQ-001, REQ-008]

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:decision",
+  "title": "Product decisions (decisions.yaml)",
+  "description": "Approved product decisions with their context and evidence — a product-level ADR log. An accepted decision listing two conflicting entities in 'resolves' resolves that conflict.",
+  "type": "object",
+  "required": ["decisions"],
+  "additionalProperties": false,
+  "properties": {
+    "decisions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/decision" } }
+  },
+  "$defs": {
+    "decision": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["status", "date", "context", "decision"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^DEC-[0-9]{3,}$" },
+        "status": { "enum": ["proposed", "accepted", "rejected", "superseded"] },
+        "date": { "$ref": "urn:prd-as-code:schema:common#/$defs/date" },
+        "context": { "type": "string", "minLength": 1 },
+        "decision": { "type": "string", "minLength": 1 },
+        "consequences": { "$ref": "urn:prd-as-code:schema:common#/$defs/textList" },
+        "alternatives": { "$ref": "urn:prd-as-code:schema:common#/$defs/textList" },
+        "approvers": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "type": "string", "pattern": "^(EVD|EXP|EVAL|HYP)-[0-9]{3,}$" }, "uniqueItems": true },
+        "affects": { "type": "array", "items": { "$ref": "urn:prd-as-code:schema:common#/$defs/anyId" }, "uniqueItems": true },
+        "resolves": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|RULE|POL)-[0-9]{3,}$" }, "uniqueItems": true },
+        "supersedes": { "type": "array", "items": { "type": "string", "pattern": "^DEC-[0-9]{3,}$" }, "uniqueItems": true }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

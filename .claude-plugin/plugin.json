@@ -1,0 +1,18 @@
+{
+  "name": "prd-as-code",
+  "version": "0.1.0",
+  "description": "Build, change and review product requirements as structured, validated files (PRD as Code).",
+  "author": {
+    "name": "antonioneto11"
+  },
+  "homepage": "https://github.com/antonioneto11/prd-as-code",
+  "repository": "https://github.com/antonioneto11/prd-as-code",
+  "license": "MIT",
+  "keywords": [
+    "product-management",
+    "prd",
+    "requirements",
+    "gherkin",
+    "specification"
+  ]
+}

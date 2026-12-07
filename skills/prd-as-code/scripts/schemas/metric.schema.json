@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:metric",
+  "title": "Metrics (metrics.yaml)",
+  "description": "Quantifiable outcomes used to judge whether objectives are met and hypotheses hold.",
+  "type": "object",
+  "required": ["metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "metrics": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/metric" } }
+  },
+  "$defs": {
+    "metric": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["kind", "definition", "direction", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^MET-[0-9]{3,}$" },
+        "kind": { "enum": ["north_star", "primary", "secondary", "guardrail", "diagnostic"] },
+        "definition": { "type": "string", "minLength": 5, "description": "Precise formula or computation." },
+        "unit": { "type": "string" },
+        "direction": { "enum": ["increase", "decrease", "maintain"] },
+        "baseline": { "type": ["number", "string", "null"] },
+        "target": { "type": ["number", "string", "null"] },
+        "window": { "type": "string", "description": "Measurement window, e.g. 'rolling 28 days'." },
+        "data_source": { "type": "string" },
+        "status": { "$ref": "urn:prd-as-code:schema:common#/$defs/lifecycleStatus" },
+        "measures": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(OBJ|HYP|REQ|UC)-[0-9]{3,}$" }, "uniqueItems": true }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

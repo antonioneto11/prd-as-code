@@ -19,7 +19,7 @@ evidence:
     title: <Source of the observation>
     type: interview
     summary: <What was observed — facts, not conclusions.>
-    collected_on: "2026-01-01"
-    sample_size: 0
+    collected_on: "2026-01-01"   # omit if unknown
+    sample_size: 1                # omit if unknown
     strength: anecdotal
     supports: [HYP-001]

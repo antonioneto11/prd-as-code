@@ -24,8 +24,10 @@ breaks.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python validators/validate.py templates examples --strict
+python validators/validate.py examples --strict
+python validators/validate.py templates --strict --allow-placeholders
 pytest -q
+python tools/build_skill.py      # after changing templates, schemas, validators or bundled examples
 ```
 
 ## Pull request checklist

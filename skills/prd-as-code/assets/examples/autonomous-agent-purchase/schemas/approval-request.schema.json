@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "approval-request.schema.json",
+  "title": "Approval request",
+  "x-prd": {
+    "id": "CTR-004",
+    "kind": "message",
+    "status": "implemented",
+    "implements": ["REQ-003"],
+    "invalid_examples": [
+      { "approval_id": "ap_1", "purchase_id": "pu_1", "total": 72, "currency": "USD", "merchant_name": "Example Store", "item_summary": "Air purifier filter x2", "rationale": "Filter due for replacement", "expires_at": "2026-08-02T10:00:00Z", "status": "lost" }
+    ]
+  },
+  "type": "object",
+  "required": ["approval_id", "purchase_id", "total", "currency", "merchant_name", "item_summary", "rationale", "expires_at", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "approval_id": { "type": "string" },
+    "purchase_id": { "type": "string" },
+    "total": { "type": "number", "exclusiveMinimum": 0 },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "merchant_name": { "type": "string" },
+    "item_summary": { "type": "string" },
+    "rationale": { "type": "string" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["pending", "approved", "declined", "expired", "cancelled"] }
+  },
+  "examples": [
+    { "approval_id": "ap_77", "purchase_id": "pu_90", "total": 72, "currency": "USD", "merchant_name": "Example Store", "item_summary": "Air purifier filter x2", "rationale": "Filters are due for replacement; this is the model you bought in March.", "expires_at": "2026-08-02T10:00:00Z", "status": "pending" }
+  ]
+}

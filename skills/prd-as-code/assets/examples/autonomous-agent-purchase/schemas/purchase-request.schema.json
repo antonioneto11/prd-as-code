@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "purchase-request.schema.json",
+  "title": "Purchase request (agent proposal)",
+  "x-prd": {
+    "id": "CTR-002",
+    "kind": "request",
+    "status": "implemented",
+    "implements": ["REQ-002", "REQ-004", "RULE-001"],
+    "invalid_examples": [
+      { "idempotency_key": "k-7f3a", "mandate_id": "md_8Hq2", "merchant_id": "M-12", "category": "groceries", "items": [], "totals": { "items": 30, "shipping": 2.4, "tax": 0, "total": 32.4 }, "rationale": "Weekly reorder" },
+      { "mandate_id": "md_8Hq2", "merchant_id": "M-12", "category": "groceries", "items": [{ "sku": "COF-1KG", "quantity": 1, "unit_price": 30 }], "totals": { "items": 30, "shipping": 2.4, "tax": 0, "total": 32.4 }, "rationale": "Weekly reorder" }
+    ]
+  },
+  "type": "object",
+  "required": ["idempotency_key", "mandate_id", "merchant_id", "category", "items", "totals", "rationale"],
+  "additionalProperties": false,
+  "properties": {
+    "idempotency_key": { "type": "string", "minLength": 4 },
+    "mandate_id": { "type": "string" },
+    "merchant_id": { "type": "string" },
+    "category": { "type": "string" },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["sku", "quantity", "unit_price"],
+        "additionalProperties": false,
+        "properties": {
+          "sku": { "type": "string" },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "unit_price": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "description": "Total landed cost per RULE-001.",
+      "required": ["items", "shipping", "tax", "total"],
+      "additionalProperties": false,
+      "properties": {
+        "items": { "type": "number", "minimum": 0 },
+        "shipping": { "type": "number", "minimum": 0 },
+        "tax": { "type": "number", "minimum": 0 },
+        "fees": { "type": "number", "minimum": 0 },
+        "total": { "type": "number", "minimum": 0 }
+      }
+    },
+    "rationale": { "type": "string", "minLength": 1, "maxLength": 2000 }
+  },
+  "examples": [
+    { "idempotency_key": "k-7f3a", "mandate_id": "md_8Hq2", "merchant_id": "M-12", "category": "groceries", "items": [{ "sku": "COF-1KG", "quantity": 1, "unit_price": 30 }], "totals": { "items": 30, "shipping": 2.4, "tax": 0, "total": 32.4 }, "rationale": "Weekly coffee reorder; same product as the last 4 orders." }
+  ]
+}

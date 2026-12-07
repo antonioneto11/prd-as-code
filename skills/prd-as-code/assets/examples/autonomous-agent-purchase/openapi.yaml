@@ -1,0 +1,61 @@
+openapi: 3.1.0
+info:
+  title: Delegated agent purchasing API
+  version: 0.3.0
+  description: Illustrative interface for the example. Operations cite the requirements they implement with x-prd-requirements.
+paths:
+  /mandates:
+    post:
+      operationId: createMandate
+      summary: Create a spending mandate
+      x-prd-requirements: [REQ-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./schemas/mandate.schema.json" }
+      responses:
+        "201": { description: Mandate created }
+        "422": { description: Invalid mandate (e.g. threshold above cap) }
+  /mandates/{mandate_id}/revoke:
+    post:
+      operationId: revokeMandate
+      summary: Revoke a mandate and cancel unsubmitted purchases
+      x-prd-requirements: [REQ-006]
+      parameters:
+        - { name: mandate_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Mandate revoked; body lists cancelled purchases }
+  /purchases:
+    post:
+      operationId: proposePurchase
+      summary: Agent proposes a purchase for policy evaluation
+      x-prd-requirements: [REQ-002, REQ-004]
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./schemas/purchase-request.schema.json" }
+      responses:
+        "200": { description: Decision; see purchase-decision.event.schema.json }
+  /approvals/{approval_id}/decision:
+    post:
+      operationId: decideApproval
+      summary: Person approves or declines an escalated purchase
+      x-prd-requirements: [REQ-003]
+      parameters:
+        - { name: approval_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { enum: [approve, decline] }
+      responses:
+        "200": { description: Decision recorded }
+        "410": { description: Approval request expired }

@@ -1,0 +1,101 @@
+# PRD as Code — standard profile
+# Worked example: a generic e-commerce shopping cart.
+spec_version: "0.1.0"
+
+product:
+  id: PROD-001
+  name: Shopping Cart
+  version: "0.3.0"
+  status: proposed
+  owner: commerce-checkout-team
+  description: A persistent, server-authoritative shopping cart that keeps prices, stock and quantity limits accurate from first add to checkout, and follows the shopper across sign-in and devices.
+  tags: [e-commerce, cart, checkout]
+
+profile: standard
+
+intent:
+  problems:
+    - id: PROB-001
+      title: "\"The price changed when I got to payment\""
+      statement: >-
+        Shoppers build a cart over one or more sessions, but prices, promotions and
+        stock change underneath it. Today the cart only revalidates at payment, so
+        6.8% of checkout starts hit a price change, an out-of-stock line or a
+        quantity-limit rejection on the payment page. Those sessions abandon at
+        roughly three times the normal rate and generate a large share of
+        "wrong price" support contacts.
+      personas: [PER-001, PER-002]
+      severity: high
+      evidence: [EVD-001, EVD-002]
+    - id: PROB-002
+      title: "\"My cart disappeared when I signed in\""
+      statement: >-
+        Most carts are started anonymously. When a guest signs in, or moves from
+        phone to laptop, the guest cart is discarded and replaced by whatever the
+        account cart held. Shoppers must find and re-add items, and many do not.
+      personas: [PER-001, PER-002]
+      severity: high
+      evidence: [EVD-003, EVD-004]
+  objectives:
+    - id: OBJ-001
+      title: No surprises at checkout
+      description: >-
+        The cart the shopper sees is the cart they pay for. Price, stock and limit
+        changes are detected and explained in the cart, before checkout starts,
+        not on the payment page.
+      addresses: [PROB-001]
+      horizon: two quarters after launch
+    - id: OBJ-002
+      title: The cart follows the shopper
+      description: >-
+        Items added as a guest survive sign-in and device changes, and an idle
+        cart stays available long enough to support considered purchases without
+        holding stale data forever.
+      addresses: [PROB-002]
+      horizon: one quarter after launch
+  personas:
+    - id: PER-001
+      title: Guest shopper
+      kind: human
+      goals:
+        - Collect items while browsing without creating an account
+        - See an honest total, including discounts, before deciding to buy
+      frustrations:
+        - Being asked to sign in and then losing the cart
+        - Discovering at payment that an item is gone or costs more
+    - id: PER-002
+      title: Returning account holder
+      kind: human
+      goals:
+        - Keep a cart across days and devices and finish the purchase later
+        - Trust that a saved cart is still accurate when they come back
+      frustrations:
+        - Saved carts full of stale prices and unavailable items
+    - id: PER-003
+      title: Merchandising operations manager
+      kind: human
+      goals:
+        - Cap quantities on limited-release or high-demand items to prevent hoarding and resale
+        - Change a limit during a launch without breaking shoppers' carts
+      frustrations:
+        - Limits that are only enforced at payment, producing failed orders and complaints
+
+artifacts:
+  context: prd.md
+  hypotheses: hypotheses.yaml
+  requirements: requirements.yaml
+  use_cases: use_cases.yaml
+  policies: policies.yaml
+  behaviors: features/
+  contracts: schemas/
+  metrics: metrics.yaml
+
+validation:
+  schema_validation: required
+  reference_integrity: required
+  behavioral_coverage: required
+  hypothesis_criteria: required
+  contract_examples: required
+  conflict_detection: required
+  intent_traceability: recommended
+  human_approval: required

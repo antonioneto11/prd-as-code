@@ -1,0 +1,155 @@
+requirements:
+  - id: REQ-001
+    title: Add an item to the cart
+    statement: >-
+      The system shall add a purchasable SKU to the shopper's cart with a
+      requested quantity of at least 1, creating a cart if none exists. Adding a
+      SKU already in the cart shall increase that line's quantity instead of
+      creating a second line. A cart shall hold at most 50 distinct lines.
+    type: functional
+    priority: must
+    status: approved
+    rationale: One line per SKU keeps limits and totals unambiguous; the 50-line cap protects pricing calls and stops carts being used as wish lists.
+    objectives: [OBJ-001]
+    use_cases: [UC-001]
+
+  - id: REQ-002
+    title: Update line quantity within the purchase limit
+    statement: >-
+      The system shall let the shopper set a line's quantity to any whole number
+      from 0 to the SKU's purchase limit. A quantity of 0 removes the line. A
+      request above the limit shall be rejected with the limit stated, leaving
+      the existing quantity unchanged.
+    type: functional
+    priority: must
+    status: approved
+    objectives: [OBJ-001]
+    hypotheses: [HYP-003]
+    use_cases: [UC-001, UC-004]
+
+  - id: REQ-003
+    title: Remove an item from the cart
+    statement: >-
+      The system shall remove a line from the cart on request and recalculate
+      totals. Removing the last line leaves an empty, still-active cart.
+    type: functional
+    priority: must
+    status: approved
+    objectives: [OBJ-001]
+    use_cases: [UC-001]
+
+  - id: REQ-004
+    title: Recalculate prices and flag changes
+    statement: >-
+      The system shall recalculate every line total, discount and the cart total
+      from current catalog prices and active promotions after every cart change
+      and every time the cart is viewed. When a line's unit price differs from
+      the price shown when it was added, the line shall be flagged with the old
+      and new price until the shopper acknowledges it.
+    type: functional
+    priority: must
+    status: approved
+    rationale: Client-side or cached totals are the root cause of payment-page surprises (EVD-001).
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    hypotheses: [HYP-001]
+    use_cases: [UC-002]
+
+  - id: REQ-005
+    title: Check inventory and flag unavailable lines
+    statement: >-
+      The system shall check available stock when an item is added or its
+      quantity increased, and for every line whenever the cart is viewed. An
+      add or increase beyond available stock shall be rejected. On view, a line
+      whose quantity exceeds available stock shall be reduced to the available
+      quantity, and a line with no stock shall be marked out of stock and
+      excluded from the cart total; both shall be flagged until acknowledged.
+    type: functional
+    priority: must
+    status: approved
+    problems: [PROB-001]
+    objectives: [OBJ-001]
+    hypotheses: [HYP-001]
+    use_cases: [UC-001, UC-002]
+
+  - id: REQ-006
+    title: Merge the guest cart on sign-in
+    statement: >-
+      The system shall, when a shopper with a non-empty guest cart signs in,
+      merge the guest cart into the account cart exactly once. Lines for
+      different SKUs are combined; lines for the same SKU have their quantities
+      summed and capped at the purchase limit and available stock. The shopper
+      shall be told which lines were combined or capped. The guest cart is then
+      closed with status "merged".
+    type: functional
+    priority: must
+    status: approved
+    problems: [PROB-002]
+    objectives: [OBJ-002]
+    hypotheses: [HYP-002]
+    use_cases: [UC-003]
+
+  - id: REQ-007
+    title: Expire inactive carts
+    statement: >-
+      The system shall expire a guest cart after 30 days without a cart change
+      and an account cart after 90 days without a cart change. Any cart change
+      resets the expiry clock; viewing does not. An expired cart cannot be
+      modified, and the shopper's next add starts a new cart.
+    type: functional
+    priority: should
+    status: approved
+    rationale: Guest carts are tied to a device cookie and hold no account; 30 days matches the cookie lifetime. Account carts support longer considered purchases.
+    objectives: [OBJ-002]
+    use_cases: [UC-001]
+
+  - id: REQ-008
+    title: Cart response time
+    statement: >-
+      The system shall return the recalculated cart, including price and stock
+      revalidation, fast enough that revalidation on every view is not
+      perceptible to the shopper.
+    type: non_functional
+    category: performance
+    priority: must
+    status: approved
+    fit_criterion: >-
+      Server-side p95 latency below 300 ms and p99 below 800 ms for cart view and
+      cart mutation requests with up to 50 lines, measured over any rolling
+      7-day window at peak-hour load.
+    objectives: [OBJ-001]
+    hypotheses: [HYP-001]
+
+  - id: REQ-009
+    title: No lost updates under concurrent changes
+    statement: >-
+      The system shall apply concurrent changes to the same cart (two tabs, two
+      devices, a merge racing an add) without silently losing any of them, using
+      a cart version number for optimistic concurrency.
+    type: non_functional
+    category: reliability
+    priority: must
+    status: approved
+    fit_criterion: >-
+      Zero lost updates in a load test of 1,000 carts each receiving 20
+      concurrent mutations; a stale-version write is rejected with a conflict
+      response and the current cart, never applied.
+    objectives: [OBJ-001, OBJ-002]
+    use_cases: [UC-001, UC-003]
+
+  - id: REQ-010
+    title: Guest cart privacy
+    statement: >-
+      The system shall identify guest carts only by an opaque, random token,
+      store no personal data in a guest cart, and permanently delete expired
+      and merged guest carts.
+    type: non_functional
+    category: privacy
+    priority: must
+    status: approved
+    fit_criterion: >-
+      Guest tokens carry at least 128 bits of randomness; a data audit finds no
+      personal data fields in guest cart records; expired and merged guest carts
+      are hard-deleted within 7 days of closing.
+    objectives: [OBJ-002]
+    use_cases: [UC-003]

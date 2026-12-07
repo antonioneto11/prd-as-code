@@ -1,0 +1,74 @@
+use_cases:
+  - id: UC-001
+    title: Set up a spending mandate
+    status: implemented
+    actors: [PER-001]
+    objectives: [OBJ-001]
+    trigger: The person enables delegated purchasing for the first time.
+    main_flow:
+      - The person chooses categories the agent may buy in.
+      - The person sets a per-purchase cap, a monthly cap and an approval threshold.
+      - The system shows a plain-language summary of what the agent may and may not do.
+      - The person confirms and the mandate becomes active.
+    alternate_flows:
+      - condition: The approval threshold is higher than the per-purchase cap.
+        steps:
+          - The system explains that nothing above the cap can be approved and asks the person to adjust.
+    postconditions:
+      - An active mandate exists and the agent can purchase within it.
+
+  - id: UC-002
+    title: Agent completes a routine purchase
+    status: implemented
+    actors: [PER-002, PER-003]
+    objectives: [OBJ-001, OBJ-002]
+    trigger: The person asks the agent to buy something, or a recurring need is due.
+    preconditions:
+      - The person has an active mandate.
+    main_flow:
+      - The agent selects an item and merchant and proposes a purchase with its total.
+      - The policy engine evaluates the proposal against the mandate.
+      - The system submits the order with a mandate proof and an idempotency key.
+      - The merchant accepts the order and the person receives a receipt.
+    alternate_flows:
+      - condition: The proposal is outside the mandate.
+        steps:
+          - The purchase is rejected, recorded and explained to the person.
+      - condition: The total exceeds the approval threshold.
+        steps:
+          - The flow continues in UC-003.
+    postconditions:
+      - The purchase is completed or rejected, and the attempt is in the audit trail.
+
+  - id: UC-003
+    title: Approve an escalated purchase
+    status: implemented
+    actors: [PER-001]
+    objectives: [OBJ-001, OBJ-002]
+    trigger: A proposed purchase exceeds the approval threshold.
+    main_flow:
+      - The person receives an approval request showing item, merchant, total and the agent's rationale.
+      - The person approves.
+      - The purchase continues as in UC-002.
+    alternate_flows:
+      - condition: The person declines.
+        steps:
+          - The purchase is rejected and the agent is told not to retry it.
+      - condition: No decision within 24 hours.
+        steps:
+          - The approval request expires and the purchase is cancelled.
+    postconditions:
+      - The purchase is authorized, rejected or expired.
+
+  - id: UC-004
+    title: Revoke a mandate
+    status: implemented
+    actors: [PER-001]
+    objectives: [OBJ-002]
+    trigger: The person wants the agent to stop buying.
+    main_flow:
+      - The person revokes the mandate.
+      - The system cancels every purchase not yet submitted under it.
+      - The person sees which purchases were cancelled.
+    postconditions:
+      - No further purchase can be submitted under the mandate.

@@ -1,0 +1,53 @@
+# PRD as Code — standard profile
+# For new products and substantial features.
+spec_version: "0.1.0"
+
+product:
+  id: PROD-001
+  name: <Product name>
+  version: "0.1.0"
+  status: discovery
+  owner: <team-or-person>
+  description: <One-sentence description of the product.>
+
+profile: standard
+
+intent:
+  problems:
+    - id: PROB-001
+      title: <Customer friction, in the customer's words>
+      statement: <Who experiences what, when, and what it costs them.>
+      personas: [PER-001]
+      severity: high
+      evidence: [EVD-001]
+  objectives:
+    - id: OBJ-001
+      title: <Desired outcome>
+      description: <What changes for the customer or the business.>
+      addresses: [PROB-001]
+  personas:
+    - id: PER-001
+      title: <Primary actor>
+      kind: human
+      goals:
+        - <What they are trying to achieve>
+
+artifacts:
+  context: prd.md
+  hypotheses: hypotheses.yaml
+  requirements: requirements.yaml
+  use_cases: use_cases.yaml
+  policies: policies.yaml
+  behaviors: features/
+  contracts: schemas/
+  metrics: metrics.yaml
+
+validation:
+  schema_validation: required
+  reference_integrity: required
+  behavioral_coverage: required
+  hypothesis_criteria: required
+  contract_examples: required
+  conflict_detection: required
+  intent_traceability: recommended
+  human_approval: required

@@ -18,7 +18,8 @@ What we have observed is recorded there as evidence (EVD-…).
 
 ## 3. Definition
 
-- Scope: <in / out>
+- In scope: <what this covers>
+- Out of scope: <what it explicitly does not cover>
 - Use cases: [use_cases.yaml](use_cases.yaml)
 - Requirements: [requirements.yaml](requirements.yaml)
 
@@ -35,7 +36,7 @@ own `@SC-…` ID and the `@REQ-…` it verifies.
 ## 6. Interfaces
 
 Data contracts: [schemas/](schemas/). Each schema carries an `x-prd` annotation
-and examples that are validated in CI.
+and examples that the validator checks against the schema.
 
 ## 7. Validation
 
@@ -43,8 +44,12 @@ Success metrics: [metrics.yaml](metrics.yaml).
 
 ## 8. Evolution
 
-Record significant changes in the product's changelog and, at the advanced
-profile, in `decisions.yaml`.
+<Significant choices made so far and why. At the advanced profile these are
+recorded in `decisions.yaml`.>
+
+## Assumptions
+
+- <Something assumed in this spec that the product owner should confirm>
 
 ## Open questions
 

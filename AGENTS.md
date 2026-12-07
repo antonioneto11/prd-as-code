@@ -59,7 +59,11 @@ are welcome to read it too.
   example still passes:
 
   ```bash
-  python validators/validate.py templates examples --strict && pytest -q
+  python validators/validate.py examples --strict
+python validators/validate.py templates --strict --allow-placeholders && pytest -q
   ```
+- `skills/prd-as-code/assets` and `skills/prd-as-code/scripts` are generated copies.
+  Never edit them directly. Change the source, then run
+  `python tools/build_skill.py`.
 - Examples must be synthetic and generic. Never add real companies, people,
   brands or proprietary product details.

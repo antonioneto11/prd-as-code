@@ -1,0 +1,24 @@
+# Example — minimal profile.
+# A small, well-understood capability: narrative + requirements + acceptance scenarios.
+spec_version: "0.1.0"
+
+product:
+  id: PROD-001
+  name: Self-service password reset
+  version: "1.0.0"
+  status: approved
+  owner: identity-team
+  description: Lets users who forgot their password regain access without contacting support.
+
+profile: minimal
+
+artifacts:
+  context: prd.md
+  requirements: requirements.yaml
+  behaviors: features/
+
+validation:
+  schema_validation: required
+  reference_integrity: required
+  behavioral_coverage: required
+  human_approval: required

@@ -25,6 +25,42 @@ It is a framework, not a template pack. It includes:
 - **templates** at three levels of depth
 - **worked examples**
 - **reference validators** that run in CI
+- a **skill** that lets a product manager build a spec by conversation
+
+## For product managers: use the skill
+
+You do not need to learn the file formats. The `prd-as-code` skill lets Claude
+interview you in plain product language, write every file, and check the
+result. You describe the feature; you get back a validated spec that engineers
+and coding agents can build from.
+
+**Claude (web or desktop app)**
+
+1. Download [`prd-as-code.zip`](https://github.com/antonioneto11/prd-as-code/releases/latest/download/prd-as-code.zip).
+2. In Claude, open **Customize → Skills**, choose **Upload a skill**, and select
+   the zip. Code execution must be enabled in your settings.
+3. Start a chat: *"Help me write a PRD for …"* and paste any notes you have.
+
+**Claude Code**
+
+```text
+/plugin marketplace add antonioneto11/prd-as-code
+/plugin install prd-as-code@prd-as-code
+```
+
+Or unzip the download into `~/.claude/skills/`.
+
+**What to ask it**
+
+- "Help me write a PRD for a pause-subscription feature." (new spec)
+- "Turn this PRD document into PRD as Code." (paste or attach the document)
+- "Change the pause limit from 6 to 8 weeks and show me what that affects."
+- "Review this spec and tell me what is weak."
+
+The skill is self-contained: it bundles the templates, schemas and validators
+from this repository. It follows the open
+[Agent Skills](https://agentskills.io) format, so other agents that support
+that format can use it too.
 
 ## A specification at a glance
 
@@ -143,6 +179,7 @@ All examples are synthetic.
 | VAL-010 | The committed traceability matrix is current |
 | VAL-011 | State machines are well-formed |
 | VAL-012 | Requirements trace to intent; objectives are measured |
+| VAL-013 | No template placeholders are left unfilled |
 
 See [specification/validation.md](specification/validation.md), including what
 the validators deliberately do **not** check.
@@ -155,7 +192,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 cp -R templates/standard ../my-product/spec       # start a new spec
-python validators/validate.py ../my-product/spec  # validate it
+python validators/validate.py ../my-product/spec  # fails until you replace the <placeholders>
 pytest -q                                         # test the validators
 ```
 
@@ -173,7 +210,7 @@ your product repository.
 
 | Release | Focus |
 | --- | --- |
-| **v0.1** (this) | Specification, schemas, templates, examples, reference validators, CI, traceability and impact analysis |
+| **v0.1** (this) | Specification, schemas, templates, examples, reference validators, CI, traceability and impact analysis, downloadable skill |
 | v0.2 | Installable CLI (`prd validate`, `prd impact`, `prd new`), reusable GitHub Action, pre-commit hook |
 | v0.3 | Execution bridges: run Gherkin with common BDD runners, run evaluations against thresholds, report coverage per requirement |
 | v0.4 | Agent integration: an MCP server exposing the product graph, plus LLM-assisted detection of contradictions in prose (advisory, human-confirmed) |

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prd-as-code:schema:risk",
+  "title": "Risk register (risk_register.yaml)",
+  "type": "object",
+  "required": ["risks"],
+  "additionalProperties": false,
+  "properties": {
+    "risks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/risk" } }
+  },
+  "$defs": {
+    "risk": {
+      "allOf": [{ "$ref": "urn:prd-as-code:schema:common#/$defs/entity" }],
+      "required": ["category", "likelihood", "impact", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^RISK-[0-9]{3,}$" },
+        "category": { "enum": ["user_harm", "financial", "security", "privacy", "compliance", "safety", "operational", "reputational", "model_behavior", "delivery", "other"] },
+        "likelihood": { "enum": ["rare", "unlikely", "possible", "likely", "almost_certain"] },
+        "impact": { "enum": ["negligible", "minor", "moderate", "major", "severe"] },
+        "status": { "enum": ["open", "mitigating", "mitigated", "accepted", "closed"] },
+        "affects": { "type": "array", "items": { "$ref": "urn:prd-as-code:schema:common#/$defs/anyId" }, "uniqueItems": true },
+        "mitigations": { "type": "array", "items": { "type": "string", "pattern": "^(REQ|RULE|POL|EVAL|SC|SM|EXP)-[0-9]{3,}$" }, "uniqueItems": true },
+        "residual_risk": { "type": "string" }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

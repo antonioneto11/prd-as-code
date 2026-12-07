@@ -24,7 +24,7 @@ def _products():
 def test_templates_and_examples_pass_strict(root):
     from cli import run
     from validate import CHECKS
-    findings = run([str(root)], CHECKS)[str(root)]
+    findings = run([str(root)], CHECKS, allow_placeholders=root.parent.name == "templates")[str(root)]
     assert findings == [], "\n".join(map(str, findings))
 
 

@@ -199,3 +199,24 @@ def test_val006_contracts_can_reference_each_other(product):
     assert not p.errors()
     p.replace("schemas/ref.schema.json", '"id": "a"', '"id": 5')
     assert p.errors("VAL-006")
+
+
+def test_val013_unfilled_template_fails(product):
+    p = product(STD)
+    p.allow_placeholders = False
+    files = {f.file for f in p.errors("VAL-013")}
+    assert {"product.yaml", "prd.md", "requirements.yaml", "features/core.feature"} <= files
+
+
+def test_val013_ignores_outline_parameters_and_comparisons(product):
+    p = product(AGENT)
+    p.allow_placeholders = False
+    assert not p.errors("VAL-013")
+
+
+def test_val005_tbd_criteria_warn_while_untested(product):
+    p = product(STD).replace("hypotheses.yaml", "falsification_criteria: <", "falsification_criteria: TBD <")
+    assert not p.errors("VAL-005")
+    assert any(f.rule == "VAL-005" and f.severity == "warning" for f in p.findings())
+    p.replace("hypotheses.yaml", "status: untested", "status: testing")
+    assert p.errors("VAL-005")

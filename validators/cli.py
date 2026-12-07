@@ -13,7 +13,7 @@ from spec import Finding, Spec, discover, load
 Check = Callable[[Spec], list[Finding]]
 
 
-def run(paths: list[str], checks: list[Check]) -> dict[str, list[Finding]]:
+def run(paths: list[str], checks: list[Check], allow_placeholders: bool = False) -> dict[str, list[Finding]]:
     results: dict[str, list[Finding]] = {}
     products = discover(paths)
     for root in products:
@@ -21,6 +21,8 @@ def run(paths: list[str], checks: list[Check]) -> dict[str, list[Finding]]:
         findings = list(spec.findings)
         for check in checks:
             findings += check(spec)
+        if allow_placeholders:
+            findings = [f for f in findings if f.rule != "VAL-013"]
         results[str(root)] = enforce(spec, findings)
     return results
 
@@ -31,9 +33,11 @@ def main(checks: list[Check], description: str, argv: list[str] | None = None) -
                         help="Product directories (containing product.yaml) or folders to search for them.")
     parser.add_argument("--format", choices=["text", "json"], default="text")
     parser.add_argument("--strict", action="store_true", help="Treat warnings as failures.")
+    parser.add_argument("--allow-placeholders", action="store_true",
+                        help="Skip VAL-013. Only for checking unfilled templates.")
     args = parser.parse_args(argv)
 
-    results = run(args.paths, checks)
+    results = run(args.paths, checks, args.allow_placeholders)
     if not results:
         print("No product.yaml found under: " + ", ".join(args.paths), file=sys.stderr)
         sys.exit(2)
